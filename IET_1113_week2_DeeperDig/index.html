@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 Deeper Dig: Pressure</title>
+<style>
+/* Plan: match the IET 1113 "softened" Canvas homepage. Navy band header with gold eyebrow,
+   white card with gold top rule, Arial throughout, gold underline headings, grey callouts.
+   Layout: one accordion section per station; Next button at the bottom of each. */
+:root{
+  --navy:#041E41;
+  --gold:#FFB819;
+  --ink:#1B1B1B;
+  --text2:#2E3A47;
+  --muted:#4A5868;
+  --line:#DDE2E7;
+  --line2:#C1C6C8;
+  --panel:#F3F5F7;
+  --alt:#FAFBFC;
+  --slate:#3D5A80;
+  --good:#1D7A46;
+  --good-bg:#E7F4EC;
+  --bad:#B3261E;
+  --bad-bg:#FBEAE8;
+  --pv:#1D63C4;
+  --sp:#C62F2A;
+  --out:#7438B5;
+  --water:#5B9BD5;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#FFFFFF;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;padding:24px 16px}
+p{margin:0}
+a{color:var(--navy);font-weight:bold}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.label{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- card + header ---------- */
+.card{max-width:1100px;margin:0 auto;border:1px solid var(--line);border-top:4px solid var(--gold);background:#FFFFFF}
+.band{background:var(--navy);padding:18px 24px 20px}
+.band .eyebrow{color:var(--gold);font-size:.8em;letter-spacing:.06em;margin:0 0 6px}
+.band h1{color:#FFFFFF;margin:0;font-size:clamp(1.3em,2.4vw,1.85em);line-height:1.15;text-wrap:balance}
+.intro{padding:18px 24px 6px;display:grid;gap:14px}
+.intro .lede{font-size:1.1em;color:var(--text2);max-width:70ch}
+.srcline{font-size:.85em;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px}
+.meta div{border-top:2px solid var(--gold);padding-top:6px;min-width:150px}
+.meta strong{color:var(--navy);display:block;line-height:1.35}
+
+/* ---------- progress ---------- */
+.progwrap{display:flex;align-items:center;gap:12px;font-size:.9em;color:var(--muted)}
+.bar{width:180px;height:8px;background:var(--panel);border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--gold);width:0}
+.acc-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panels{padding:8px 24px 24px}
+details.station{border:1px solid var(--line2);border-left:4px solid var(--navy);background:#FFFFFF;margin-top:10px}
+details.station[open]{border-left-color:var(--gold)}
+details.station > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--panel)}
+details.station > summary::-webkit-details-marker{display:none}
+details.station > summary:hover{background:#E9EDF1}
+details.station[open] > summary{background:var(--navy)}
+details.station[open] > summary h2{color:#FFFFFF}
+summary .sn{font-size:.85em;font-weight:bold;color:var(--muted);min-width:1.8em}
+details.station[open] > summary .sn{color:var(--gold)}
+summary h2{border-bottom:none !important;padding-bottom:0 !important;font-size:1.2em !important;flex:1}
+summary .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;color:transparent;flex:none;background:#FFFFFF}
+details.station.done > summary .ck{background:var(--good);border-color:var(--good);color:#FFFFFF}
+summary .chev{width:10px;height:10px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg);margin:0 4px 4px;flex:none;transition:transform .15s}
+details.station[open] > summary .chev{border-color:#FFFFFF;transform:rotate(225deg);margin:4px 4px 0}
+.st-body{display:grid;gap:18px;padding:18px 20px 20px}
+h2{font-size:1.45em;color:var(--navy);margin:0;display:inline-block;border-bottom:3px solid var(--gold);padding-bottom:4px;justify-self:start}
+h3{font-size:1.15em;color:var(--navy);margin:0}
+.prose{max-width:72ch;display:grid;gap:10px}
+.box{background:#FFFFFF;border:1px solid var(--line);padding:18px 20px}
+.box.alt{background:var(--alt)}
+.callout{background:var(--panel);border-left:4px solid var(--gold);padding:14px 20px;max-width:80ch}
+.callout strong{color:var(--navy)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.done-row{display:flex;align-items:center;gap:10px;font-size:.95em;color:var(--muted)}
+.done-row input{width:20px;height:20px;accent-color:var(--good)}
+.pn{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{border:1px solid var(--line2);background:#FFFFFF;color:var(--navy);border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:bold;font-size:.95em;line-height:1.2}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.primary:hover{border-color:var(--navy)}
+.btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{font-weight:bold;min-height:1.5em}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.fb.ok::before{content:"✓ "} .fb.no::before{content:"✗ "}
+
+/* ---------- 1 loop ---------- */
+.loop-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.loop-svg{width:100%;height:auto;display:block}
+.loop-svg .blk{cursor:pointer}
+.loop-svg .blk rect{fill:var(--panel);stroke:var(--navy);stroke-width:2}
+.loop-svg .blk.sel rect{fill:var(--gold)}
+.loop-svg .blk text{fill:var(--navy);font-family:var(--font);font-weight:bold;font-size:17px}
+.loop-svg .verb{fill:var(--muted);font-family:var(--font);font-size:12px;letter-spacing:.04em}
+.loop-svg .arrow{stroke:var(--navy);stroke-width:2;fill:none}
+.loop-svg .ah{fill:var(--navy)}
+.loop-box{padding:0}
+.loop-box .loop-wrap{padding:18px 20px}
+.ex-tabs{display:flex;border-bottom:1px solid var(--line2);background:var(--panel)}
+.ex-tabs .btn{flex:1;border:none;border-right:1px solid var(--line2);border-radius:0;background:transparent;padding:12px 10px;font-size:.92em;box-shadow:inset 0 -4px 0 transparent}
+.ex-tabs .btn:last-child{border-right:none}
+.ex-tabs .btn:hover{background:#FFFFFF}
+.ex-tabs .btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;box-shadow:inset 0 -4px 0 var(--gold)}
+.blk-info{display:grid;gap:10px}
+.blk-info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.95em;border-top:1px solid var(--line);padding-top:10px}
+.blk-info dt{font-weight:bold;color:var(--navy)}
+.blk-info dd{margin:0}
+
+/* ---------- 1b sort ---------- */
+.sort{display:grid;gap:14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line2);background:var(--alt)}
+.pool.empty::before{content:"All cards placed. Press Check my sort.";color:var(--muted);font-size:.9em;align-self:center}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zone{border:2px solid var(--line2);background:#FFFFFF;display:grid;align-content:start;gap:8px;padding:0 0 10px;min-height:150px;cursor:pointer}
+.zone.armed{border-color:var(--gold);background:#FFFBEF}
+.zone.over{border-color:var(--navy);background:#FFF6DD}
+.zone-head{all:unset;box-sizing:border-box;display:block;background:var(--navy);color:#FFFFFF;font-weight:bold;padding:8px 10px;cursor:pointer;font-size:.95em}
+.zone-head .vb{display:block;color:var(--gold);font-size:.72em;letter-spacing:.06em;text-transform:uppercase}
+.zone-head:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.zone-cards{display:grid;gap:6px;padding:0 8px}
+.scard{border:1px solid var(--line2);background:#FFFFFF;color:var(--ink);border-radius:4px;padding:7px 10px;text-align:left;cursor:grab;font-size:.9em;line-height:1.3;display:grid;gap:2px}
+.scard:hover{border-color:var(--navy)}
+.scard .sys{font-size:.78em;color:var(--muted)}
+.scard.sel{background:#FFF6DD;border:2px solid var(--gold);padding:6px 9px}
+.scard.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.scard.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.scard .mk{font-weight:bold;margin-right:4px}
+.scard .mk.ok{color:var(--good)}
+.scard .mk.no{color:var(--bad)}
+.scard .why{font-size:.82em;color:var(--text2);display:none}
+.scard.wrong .why,.scard.right.note .why{display:block}
+.scard.dragging{opacity:.4}
+
+/* ---------- 2 matching ---------- */
+.match-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.scoreboard{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border-top:2px solid var(--gold);padding:4px 10px 0 0;min-width:96px}
+.stat strong{display:block;color:var(--navy);font-size:1.2em}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1.1em;-webkit-text-stroke:.5px #8a6200}
+.match-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line2);background:#FFFFFF;padding:10px 12px;border-radius:4px;cursor:pointer;min-height:48px}
+.mitem:hover{border-color:var(--navy)}
+.mitem .tag{min-width:30px;height:30px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;font-weight:bold;color:var(--navy);font-size:.85em;background:#FFFFFF}
+.mitem .t{font-weight:bold;color:var(--navy)}
+.mitem .sub{display:block;font-size:.82em;color:var(--muted);font-weight:normal;margin-top:2px}
+.mitem .d{font-size:.93em;line-height:1.4}
+.mitem.sel{background:#FFF6DD;border:2px solid var(--gold);padding:9px 11px}
+.mitem.paired{background:var(--panel)}
+.mitem.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.mitem.right .tag{border-color:var(--good);background:var(--good);color:#FFFFFF}
+.mitem.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mitem.wrong .tag{border-color:var(--bad);color:var(--bad)}
+.banner{background:var(--navy);color:#FFFFFF;padding:12px 18px;border-radius:4px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner .stars{font-size:1.4em}
+.banner[hidden]{display:none}
+
+/* ---------- 3 scaling ---------- */
+.scale-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.field{display:grid;gap:4px;font-size:.9em}
+.field label{font-weight:bold;color:var(--navy)}
+.field input,.field select{padding:7px 9px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.gauge{display:grid;gap:4px}
+.gauge .lbl{display:flex;justify-content:space-between;font-size:.85em;color:var(--muted)}
+.gauge .track{height:24px;border:1px solid var(--line2);background:var(--panel);position:relative;overflow:hidden}
+.gauge .fill{position:absolute;inset:0 auto 0 0;width:50%}
+.gauge.pvg .fill{background:var(--slate)}
+.gauge.sig .fill{background:var(--gold)}
+.big{font-size:1.8em;font-weight:bold;color:var(--navy);font-variant-numeric:tabular-nums}
+.formula{font-family:Consolas,"Courier New",monospace;font-size:.85em;background:var(--panel);border:1px dashed var(--line2);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+table.std{border-collapse:collapse;width:100%;max-width:640px;border:1px solid var(--line2);font-size:.95em}
+table.std th{background:var(--panel);color:var(--navy);padding:8px 12px;text-align:left;border-bottom:2px solid var(--gold)}
+table.std td{padding:8px 12px;border-top:1px solid var(--line)}
+table.std tr:nth-child(even) td{background:#F5F7FA}
+table.std .r{text-align:right;font-variant-numeric:tabular-nums}
+.practice input{width:9em;padding:7px 9px;border:1px solid var(--line2);border-radius:4px}
+
+/* ---------- 4 boiler ---------- */
+.sim{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.sim-left{display:grid;gap:12px;align-content:start}
+.drum-svg{width:100%;height:auto;display:block}
+.sim-right{display:grid;gap:12px;min-width:0}
+#trend{width:100%;height:240px;display:block;background:var(--alt);border:1px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid}
+.lg-sp i{border-color:var(--sp);border-top-style:dashed}
+.lg-pv i{border-color:var(--pv)}
+.lg-out i{border-color:var(--out);border-top-width:2px}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ro{border-top:2px solid var(--gold);background:var(--panel);padding:6px 10px}
+.ro .v{font-size:1.15em;font-weight:bold;font-variant-numeric:tabular-nums}
+.ro.pv .v{color:var(--pv)} .ro.out .v{color:var(--out)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ctl{display:grid;gap:4px;font-size:.88em}
+.ctl label{font-weight:bold;color:var(--navy);display:flex;justify-content:space-between;gap:8px}
+.ctl label .num{font-weight:normal;color:var(--ink)}
+.lamps{display:flex;gap:8px}
+.lamp{flex:1;text-align:center;font-size:.8em;font-weight:bold;border:1px solid var(--line2);padding:5px 4px;background:var(--panel);color:var(--muted)}
+.lamp.on{background:var(--bad);color:#FFFFFF;border-color:var(--bad)}
+.challenges{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.challenges li{display:flex;gap:10px;align-items:flex-start;font-size:.95em;padding:8px 0;border-bottom:1px solid var(--line)}
+.challenges input{margin-top:3px;width:18px;height:18px;accent-color:var(--good);flex:none}
+
+/* ---------- 5 action ---------- */
+.scn{display:grid;gap:10px}
+.scn .steps{display:none;margin:0;padding-left:1.3em;font-size:.95em}
+.scn.answered .steps{display:block}
+
+/* ---------- 6 tags ---------- */
+.tag-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.tag-input{font-size:1.6em;font-weight:bold;text-transform:uppercase;width:100%;padding:8px 12px;border:2px solid var(--navy);border-radius:4px;letter-spacing:.08em;color:var(--navy)}
+.bubble-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bubble{width:92px;height:92px;border-radius:50%;border:3px solid var(--navy);display:grid;place-items:center;font-weight:bold;font-size:1.3em;color:var(--navy);background:#FFFFFF;flex:none}
+.decode{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.decode li{display:grid;grid-template-columns:2.8em 1fr;gap:8px;align-items:baseline}
+.decode .L{font-weight:bold;background:var(--navy);color:#FFFFFF;text-align:center;border-radius:4px;padding:1px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.85em;font-weight:bold;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--navy);cursor:pointer}
+.chip:hover{border-color:var(--navy)}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:.92em}
+
+/* ---------- 7 signals ---------- */
+.sigtypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sigtype{display:grid;gap:8px;align-content:start}
+.sigtype svg{width:100%;height:28px;display:block}
+.sigtype svg line,.sigtype svg path{stroke:var(--navy);stroke-width:2;fill:none}
+.sigtype svg .hollow{fill:#FFFFFF}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.9em}
+
+/* ---------- 8 trends ---------- */
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trend-card{display:grid;gap:8px;align-content:start}
+.trend-card svg{width:100%;height:auto;display:block;background:var(--alt);border:1px solid var(--line)}
+.trend-card select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+
+/* ---------- 9 alarms ---------- */
+.annun-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.annun{background:#2A3138;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:4px solid #444D55}
+.win{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-weight:bold;font-size:.85em;line-height:1.1;padding:6px;background:#DFE3E6;color:#5F6B74;border:1px solid #111;text-transform:uppercase}
+.win.lit{background:#FFCF3F;color:#2A1D00;box-shadow:0 0 14px rgba(255,207,63,.7)}
+.win.flash{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%{background:#FFCF3F;color:#2A1D00}50%{background:#DFE3E6;color:#5F6B74}}
+.win .st{display:block;font-size:.72em;margin-top:3px;letter-spacing:.04em}
+.state-key{display:grid;gap:6px;font-size:.92em}
+.state-key > div{display:flex;gap:10px;align-items:center}
+.sw{width:30px;height:22px;border:1px solid #111;flex:none}
+.sw.off{background:#DFE3E6}.sw.solid{background:#FFCF3F}.sw.blink{background:repeating-linear-gradient(45deg,#FFCF3F 0 5px,#DFE3E6 5px 10px)}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc .box{display:grid;gap:8px;align-content:start}
+.func{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);font-size:.92em}
+.func .s{font-weight:bold}
+.func.lost{border-color:var(--bad)} .func.lost .s{color:var(--bad)}
+.func.okk .s{color:var(--good)}
+
+/* ---------- 10 quiz ---------- */
+.quiz{display:grid;gap:12px}
+.qitem fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+.qitem legend{font-weight:bold;color:var(--navy);margin-bottom:8px;padding:0}
+.qitem label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);background:#FFFFFF;cursor:pointer}
+.qitem label.right{border-color:var(--good);background:var(--good-bg)}
+.qitem label.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.qitem input{margin-top:4px;accent-color:var(--navy)}
+.qitem .why{font-size:.93em;color:var(--muted);display:none;margin-top:8px}
+.qitem.checked .why{display:block}
+.score{font-size:1.5em;font-weight:bold;color:var(--navy)}
+textarea{width:100%;min-height:140px;padding:10px 12px;border:1px solid var(--line2);border-radius:4px;line-height:1.5}
+
+footer{padding:14px 24px 20px;color:var(--muted);font-size:.85em;border-top:1px solid var(--line);background:var(--panel)}
+
+@media (max-width:820px){
+  body{padding:0}
+  .card{border-left:none;border-right:none}
+  .band,.intro,.panels,footer{padding-left:16px;padding-right:16px}
+  .st-body{padding:14px 14px 16px}
+  details.station > summary{padding:12px 14px}
+  .zones{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ex-tabs{flex-wrap:wrap}
+  .ex-tabs .btn{flex:1 1 50%;border-bottom:1px solid var(--line2)}
+  .loop-wrap,.scale-grid,.sim,.tag-grid,.annun-wrap,.cc,.sigtypes,.letters,.match-grid,.trends,.controls{grid-template-columns:minmax(0,1fr)}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sim-left{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  summary .chev{transition:none}
+  .win.flash{animation:none;background:repeating-linear-gradient(45deg,#FFCF3F 0 8px,#DFE3E6 8px 16px);color:#2A1D00}
+}
+
+/* ---------- Week 1 additions ---------- */
+.tl{display:grid;gap:8px;border-left:3px solid var(--gold);padding-left:16px;max-width:80ch}
+.tl-item{font-size:.95em;line-height:1.5}
+.tl-era{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase;font-weight:bold}
+.zones.auto{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.sub-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.cls{display:grid;gap:14px}
+.cls[hidden]{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);padding:12px 14px;font-size:.92em;line-height:1.4;color:var(--text2)}
+.fcard b{color:var(--navy)}
+.fcard .cap{float:left;font-family:Cambria,Georgia,"Times New Roman",serif;font-size:2.6em;line-height:.85;color:#BE7A1A;font-weight:bold;margin:2px 10px 0 0}
+.fcard .cap.sm{font-size:1.7em;line-height:1.1}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tq:last-child{border-bottom:none}
+.tq select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+.tq.ok select{border-color:var(--good);background:var(--good-bg)}
+.tq.no select{border-color:var(--bad);background:var(--bad-bg)}
+.sig{display:grid;gap:8px}
+.sig .why{display:none;font-size:.93em;color:var(--text2)}
+.sig.answered .why{display:block}
+@media (max-width:820px){.tq{grid-template-columns:minmax(0,1fr)}}
+#clsTabs .btn.seen::after{content:" \2713";}
+
+.rt-tabs{margin:2px 0 14px}
+.rt[hidden],.tryact[hidden]{display:none}
+.tryfold{margin-top:14px}
+details.station{scroll-margin-top:8px}
+.tryfold .tryact{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="band">
+    <p class="eyebrow">INSTRUMENTATION AND CONTROLS TECHNOLOGY &middot; ROBOTICS AND AUTOMATED MANUFACTURING &middot; IET 1113 &middot; WEEK 2 STUDY PAGE</p>
+    <h1>Week 2 Deeper Dig: Pressure</h1>
+  </div>
+  <div class="intro">
+    <p class="lede">This page follows the two Week 2 lectures, <i>Pressure and Liquid Columns</i> and <i>Mechanical Gauges and Switches</i>, in the same order and goes deeper. This week has some math, so keep a calculator handy. Every practice problem shows its work when you ask.</p>
+    <p style="max-width:72ch;margin-top:8px">The <b>🔬 demo</b> tabs (manometers, pistons) and the Mercoid animation are optional explore time. They don't count toward finishing a station, so play with them as long as you like.</p>
+    <p class="srcline">Based in part on Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Chapters 2, 9, and 19. Full credit at the bottom of the page.</p>
+    <div class="meta">
+      <div><span class="label">Time</span><strong>About 75–90 minutes</strong><span style="display:block;font-size:.85em;color:var(--muted)">plus optional demo time</span></div>
+      <div><span class="label">Order</span><strong>Any station, any order</strong></div>
+      <div><span class="label">Progress</span><strong>Saves in this browser</strong></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="progwrap" aria-live="polite"><span id="progText">0 of 8 done</span><div class="bar" aria-hidden="true"><span id="progBar"></span></div></div>
+    </div>
+
+    <!-- 1 WHERE -->
+    <details class="station" id="where" data-title="Where it began">
+      <summary><span class="sn">01</span><h2>Where pressure measurement began</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose"><p>The lecture gave you the short version. Here is the rest of the story, and why it still matters on a weather report and in a plant.</p></div>
+        <div class="tl">
+          <div class="tl-item"><span class="tl-era">The puzzle</span><b>Pumps that would not lift.</b> Well diggers and pump makers in Italy knew a suction pump could not lift water more than about 34&nbsp;ft. Nobody knew why. Most people believed "nature abhors a vacuum," and that the vacuum itself pulled the water up.</div>
+          <div class="tl-item"><span class="tl-era">1643: Torricelli</span><b>Push, not pull.</b> Evangelista Torricelli guessed the opposite: the weight of the air pushes the water up, and 34&nbsp;ft of water is as much as the air can hold up. To test it without a 34&nbsp;ft tube, he used mercury, 13.6 times heavier than water. The column stopped at about 30&nbsp;in, just as he predicted. In a 1644 letter he wrote: "We live submerged at the bottom of an ocean of the element air."</div>
+          <div class="tl-item"><span class="tl-era">1648: Pascal and Périer</span><b>The field test.</b> If air has weight, there should be less of it on top of a mountain. Blaise Pascal had his brother-in-law, Florin Périer, carry a mercury tube up the Puy de Dôme, about 3,000&nbsp;ft above the town. The higher he climbed, the shorter the column, a little over 3&nbsp;in shorter at the top. A second tube stayed at the bottom, watched all day, to prove the change came from the climb and not the weather.</div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">The barometer and the weather</h3>
+          <p style="max-width:72ch">The air's weight is not fixed. Moving air masses change it every day. On a normal day a barometer at sea level reads about 29.5 to 30.5&nbsp;inHg. High pressure usually brings fair weather; falling pressure usually means a storm is coming.</p>
+          <table class="std" style="margin-top:10px"><caption class="sr-only">Barometer records</caption>
+            <thead><tr><th scope="col">Reading</th><th scope="col">Where and when</th></tr></thead>
+            <tbody>
+              <tr><td><b>32.01&nbsp;inHg</b></td><td>World record high: Agata, Siberia, 31 December 1968, in a bitterly cold, dense air mass</td></tr>
+              <tr><td><b>29.92&nbsp;inHg</b></td><td>Standard sea-level pressure, the value used in conversions</td></tr>
+              <tr><td><b>26.58&nbsp;inHg</b></td><td>Hurricane Camille at landfall, Waveland, Mississippi, 17 August 1969: the second-lowest pressure of any hurricane to strike the United States</td></tr>
+              <tr><td><b>25.69&nbsp;inHg</b></td><td>World record low: the eye of Super Typhoon Tip, west of Guam, 12 October 1979</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Technician's view:</strong> a normal weather swing of about 1&nbsp;inHg is about 0.5&nbsp;psi. A gauge reading (psig) on a sealed vessel shifts by that much as the weather changes, because its zero is the air outside. An absolute reading (psia) does not. That is one reason the scale on the dial matters.</div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortWx"></div></div>
+      </div>
+    </details>
+
+    <!-- 2 WHAT -->
+    <details class="station" id="what" data-title="What pressure is">
+      <summary><span class="sn">02</span><h2>What pressure is, in any unit</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose">
+          <p><b>Where pressure comes from.</b> A fluid is made of molecules that never stop moving. Each one that hits a wall gives it a tiny push. Billions of hits every second add up to a steady force on every square inch the fluid touches. Pack in more molecules, or make them move faster by heating them, and the pushing gets harder. That is why a closed gas line's pressure rises when it gets hot.</p>
+          <p>A line completely full of <b>liquid</b> and blocked in at both ends is worse. Warm liquid expands, but a liquid is nearly incompressible, so it has nowhere to go and the pressure climbs fast, sometimes enough to split the pipe. That's why blocked-in liquid lines should get some type of thermal relief, like a <b>thermal relief valve</b>.</p>
+        </div>
+        <div class="formula">Pressure = Force ÷ Area &nbsp;&nbsp;→&nbsp;&nbsp; psi = pounds ÷ square inches</div>
+        <div class="prose"><p>Example: a 100&nbsp;lb force spread over 2&nbsp;in² is 100&nbsp;lb ÷ 2&nbsp;in² = 50&nbsp;psi.</p></div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Why a pascal is so small</h3>
+          <p style="max-width:72ch">A pascal (Pa) is 1 newton on 1 square meter. A newton is only about 0.225&nbsp;lb, a little less than the weight of a stick of butter. A square meter is about 1,550&nbsp;in². So a pascal is a small force spread over a big area: 1&nbsp;Pa is about 0.000145&nbsp;psi. That is why gauges use kilopascals (kPa): 1&nbsp;psi = 6.895&nbsp;kPa.</p>
+        </div>
+        <div class="callout"><strong>Rounding stacks up.</strong> 14.7&nbsp;psi × 6.9&nbsp;kPa/psi = 101.43&nbsp;kPa, but standard air pressure is 101.33&nbsp;kPa. Both numbers were rounded up, and the errors added. For a quick field check, rounded factors are fine. For calibration, use the full factor: 6.895&nbsp;kPa/psi.</div>
+        <table class="std" style="margin-top:4px"><caption class="sr-only">Conversion factors used on this page</caption>
+          <thead><tr><th scope="col">1&nbsp;psi equals</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            <tr><td><b>6.895&nbsp;kPa</b></td><td>100&nbsp;kPa = 1&nbsp;bar ≈ 14.5&nbsp;psi</td></tr>
+            <tr><td><b>27.7&nbsp;inH₂O</b></td><td>Water at 60&nbsp;°F. (27.68&nbsp;inH₂O at 39.2&nbsp;°F; the reference matters.)</td></tr>
+            <tr><td><b>2.036&nbsp;inHg</b></td><td>About 2.04&nbsp;inHg</td></tr>
+            <tr><td><b>2.31&nbsp;ft of water</b></td><td>So 1&nbsp;ft of water ≈ 0.433&nbsp;psi</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="pracUnits"></div></div>
+      </div>
+    </details>
+
+    <!-- 3 LIQUID -->
+    <details class="station" id="liquid" data-title="Pressure in liquids">
+      <summary><span class="sn">03</span><h2>Pressure in liquids</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read, demo, or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="demo" aria-pressed="false">🔬 Manometers</button><button type="button" class="btn" data-rt="pistons" aria-pressed="false">⚙ Pistons</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose">
+          <p><b>Head</b> is the height of liquid above a measuring point. The pressure that height makes, called <b>hydrostatic pressure</b>, depends only on the height and density of the liquid, not on the shape of the container. A tall, skinny pipe and a wide tank filled to the same height push equally hard on the bottom. For water, each foot of height adds about 0.433&nbsp;psi, and it takes 2.31&nbsp;ft of water to make 1&nbsp;psi.</p>
+          <p><b>Gauge location error.</b> A liquid-filled line between the tap and the gauge adds its own head. A gauge mounted 10&nbsp;ft below its tap reads about 10&nbsp;ft × 0.433&nbsp;psi/ft = 4.33&nbsp;psi high. Mounted above the tap, it reads low (if the line stays full).</p>
+          <p><b>Pistons.</b> A liquid barely squeezes, so pressure applied at one point is felt everywhere in it (Pascal's principle). Force = pressure × area: push 100&nbsp;lb on a 1&nbsp;in² piston and you make 100&nbsp;psi; that 100&nbsp;psi on a 10&nbsp;in² piston pushes with 1,000&nbsp;lb. The trade: the small piston moves 10 times as far in the same amount of time.</p>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Why the surface curves (the meniscus)</h3>
+          <p style="max-width:72ch">In lecture you read a manometer at the curve of the liquid's surface. That curved surface is called the <b>meniscus</b>. Three forces work at the top of a liquid column, with or without gravity. <b>Cohesion</b> is a liquid sticking to itself. <b>Adhesion</b> is a liquid sticking to the tube wall. <b>Surface tension</b> is cohesion at the surface, pulling it tight like a skin.</p>
+          <p style="max-width:72ch;margin-top:8px"><b>Water</b> sticks to glass more than to itself, so it climbs the walls and the surface curves down in the middle: read the <b>bottom</b> of the curve. <b>Mercury</b> sticks to itself more than to glass, so it pulls away from the walls and bulges up: read the <b>top</b>. In a very narrow tube, adhesion can lift water noticeably on its own (capillary rise), which is one reason manometer tubes aren't made too thin.</p>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">The inclined manometer</h3>
+          <p style="max-width:72ch">Tilting the tube spreads a small height along a longer scale, so small pressures are easier to read. The pressure still depends only on the vertical height: <b>height = distance along the tube × sin(angle)</b>. At 30°, sin 30° = 0.5, so 10&nbsp;in along the tube is 5&nbsp;in of height: 5&nbsp;inH₂O. Some, like Dwyer's inclined-vertical models, slope for the first couple of inches of water, then turn straight up to cover a wider range on one tube.</p>
+        </div>
+        </div>
+        <div class="rt" data-rt="demo" hidden>
+          <div class="box alt" id="manoSim" style="display:grid;gap:12px">
+            <h3>Demo: three manometers</h3>
+            <div class="prose"><p>Pick a style and a fill liquid, then move the slider to push on the left side. Watch both legs. When you're ready, switch on <b>Read it</b>: the numbers hide, and you read the manometer yourself. This demo is practice only; the <b>Try it</b> problems finish the station.</p></div>
+            <div class="row" role="group" aria-label="Manometer style" id="msStyle"><button class="btn" data-s="u" aria-pressed="true">U-tube</button><button class="btn" data-s="w" aria-pressed="false">Well</button><button class="btn" data-s="i" aria-pressed="false">Inclined-vertical</button></div>
+            <div class="row" role="group" aria-label="Fill liquid" id="msFluid"><button class="btn" data-f="water" aria-pressed="true">Water</button><button class="btn" data-f="hg" aria-pressed="false">Mercury</button><span id="msFluidNote" style="font-size:.92em;color:var(--muted)"></span></div>
+            <div class="field" style="max-width:520px"><label for="msP" id="msPLabel">Applied pressure</label><input type="range" id="msP" min="0" max="1000" step="1" value="400"></div>
+            <svg id="msSvg" viewBox="0 0 640 400" role="img" aria-label="Manometer drawing" style="width:100%;max-width:640px;background:#fff;border:1px solid var(--line,#d6dbe3);border-radius:8px"></svg>
+            <p id="msOut" aria-live="polite" style="max-width:72ch"></p>
+            <div class="row"><label class="done-row" style="margin:0"><input type="checkbox" id="msRead"> Read it: hide the numbers</label></div>
+            <div class="box" id="msQuiz" style="display:none;gap:10px">
+              <p id="msQ" style="max-width:72ch"></p>
+              <div class="row"><label class="sr-only" for="msIn">Your reading</label><input id="msIn" type="text" inputmode="decimal" autocomplete="off" style="width:8em;padding:8px 10px;border:1px solid var(--line,#c9ced6);border-radius:6px;font-size:1em"><span id="msUnit" style="font-weight:600"></span><button class="btn primary" id="msCheck">Check</button><button class="btn" id="msNew">New reading</button><span class="fb" id="msFb" aria-live="polite"></span></div>
+              <p id="msCount" style="font-size:.95em"></p>
+            </div>
+          </div>
+        </div>
+        <div class="rt" data-rt="pistons" hidden>
+          <div class="box alt" id="pistSim" style="display:grid;gap:12px">
+            <h3>Demo: pistons</h3>
+            <div class="prose"><p>Push on the small piston and watch what the big one does. The pressure is the same everywhere in the oil, so the big piston pushes harder but moves less. Switch on <b>Predict it</b> to hide the answers and work them out yourself. This demo is practice only; the <b>Try it</b> problems finish the station.</p></div>
+            <div class="row" role="group" aria-label="Small piston area" id="psSmall"><span style="font-weight:600">Small piston:</span><button class="btn" data-a="1" aria-pressed="true">1 in²</button><button class="btn" data-a="2" aria-pressed="false">2 in²</button></div>
+            <div class="row" role="group" aria-label="Big piston area" id="psBig"><span style="font-weight:600">Big piston:</span><button class="btn" data-a="5" aria-pressed="false">5 in²</button><button class="btn" data-a="10" aria-pressed="true">10 in²</button><button class="btn" data-a="20" aria-pressed="false">20 in²</button></div>
+            <div class="field" style="max-width:520px"><label for="psF" id="psFLabel">Push on the small piston</label><input type="range" id="psF" min="0" max="50" step="1" value="20"></div>
+            <div class="field" style="max-width:520px"><label for="psX" id="psXLabel">Small piston travel</label><input type="range" id="psX" min="0" max="6" step="0.5" value="3"></div>
+            <svg id="psSvg" viewBox="0 0 640 400" role="img" aria-label="Hydraulic piston drawing" style="width:100%;max-width:640px;background:#fff;border:1px solid var(--line,#d6dbe3);border-radius:8px"></svg>
+            <p id="psOut" aria-live="polite" style="max-width:72ch"></p>
+            <div class="row"><label class="done-row" style="margin:0"><input type="checkbox" id="psPred"> Predict it: hide the answers</label></div>
+            <div class="box" id="psQuiz" style="display:none;gap:10px">
+              <p id="psQ" style="max-width:72ch"></p>
+              <div class="row"><label class="sr-only" for="psIn">Your answer</label><input id="psIn" type="text" inputmode="decimal" autocomplete="off" style="width:8em;padding:8px 10px;border:1px solid var(--line,#c9ced6);border-radius:6px;font-size:1em"><span id="psUnit" style="font-weight:600"></span><button class="btn primary" id="psCheck">Check</button><button class="btn" id="psNew">New problem</button><span class="fb" id="psFb" aria-live="polite"></span></div>
+              <p id="psCount" style="font-size:.95em"></p>
+            </div>
+          </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="pracLiquid"></div></div>
+      </div>
+    </details>
+
+    <!-- 4 SCALES -->
+    <details class="station" id="scales" data-title="The four scales">
+      <summary><span class="sn">04</span><h2>The four scales</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read, sort, or convert"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">🗂 Sort it</button><button type="button" class="btn" data-rt="convert" aria-pressed="false">✍ Convert</button></div>
+        <div class="rt" data-rt="read">
+        <table class="std"><caption class="sr-only">The four pressure scales</caption>
+          <thead><tr><th scope="col">Scale</th><th scope="col">Measured from</th><th scope="col">Unit</th><th scope="col">Air around us reads</th></tr></thead>
+          <tbody>
+            <tr><td><b>Gauge</b></td><td>The air around the gauge</td><td>psig</td><td>0&nbsp;psig</td></tr>
+            <tr><td><b>Vacuum</b></td><td>The air, counting down</td><td>inHg vacuum</td><td>0&nbsp;inHg vacuum</td></tr>
+            <tr><td><b>Absolute</b></td><td>A perfect vacuum</td><td>psia</td><td>about 14.7&nbsp;psia</td></tr>
+            <tr><td><b>Differential</b></td><td>Another pressure</td><td>psid or inH₂O</td><td>0&nbsp;psid (both sides equal)</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin:14px 0 8px">Converting between scales</h3>
+        <table class="std"><caption class="sr-only">Converting each scale to absolute</caption>
+          <thead><tr><th scope="col">Scale</th><th scope="col">To get absolute</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td><b>Gauge</b></td><td>Add the air: psia = psig + 14.7&nbsp;psi</td><td>50&nbsp;psig + 14.7&nbsp;psi = 64.7&nbsp;psia</td></tr>
+            <tr><td><b>Vacuum</b></td><td>Subtract from the air: inHg&nbsp;abs = 29.92&nbsp;inHg − inHg&nbsp;vacuum. For psia, divide by 2.036&nbsp;inHg/psi.</td><td>10&nbsp;inHg vacuum → 29.92 − 10 = 19.92&nbsp;inHg&nbsp;abs → 19.92 ÷ 2.036 = 9.8&nbsp;psia</td></tr>
+            <tr><td><b>Absolute</b></td><td>Already absolute: it starts at a perfect vacuum.</td><td>14.7&nbsp;psia is the air around us</td></tr>
+            <tr><td><b>Differential</b></td><td>No conversion. Subtract two pressures read on the same scale.</td><td>50&nbsp;psig in − 45&nbsp;psig out = 5&nbsp;psid</td></tr>
+          </tbody>
+        </table>
+        <div class="prose" style="margin:10px 0 16px"><p>14.7&nbsp;psi and 29.92&nbsp;inHg are sea-level air. The air shifts with weather and elevation, so for precise work use the local barometer reading in their place.</p></div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Why gauge pressure became the plant standard</h3>
+          <ul style="margin:0;padding-left:1.3em;max-width:72ch">
+            <li><b>Net force is what breaks things.</b> A pipe or tank has air pushing on the outside too, so the stress in its wall comes from inside minus outside. That is gauge pressure. Pressure ratings, relief valve settings, and hydrotests are all gauge.</li>
+            <li><b>It's built into the hardware.</b> A Bourdon tube or diaphragm with air on the back reads gauge with no extra work. An absolute gauge needs a sealed vacuum behind its element that has to stay sealed for years.</li>
+            <li><b>It's easy to check.</b> Open a gauge to the air and it should read 0&nbsp;psig. To check zero on an absolute gauge, you need a vacuum source.</li>
+          </ul>
+          <p style="max-width:72ch;margin-top:8px"><b>Where absolute still wins:</b> vacuum processes, gas density and flow calculations, steam tables and boiling points, and weather and altitude. Anywhere the physics depends on total pressure, use psia.</p>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortScale"></div></div>
+        <div class="rt" data-rt="convert" hidden><div class="box alt" id="pracScale"></div></div>
+      </div>
+    </details>
+
+    <!-- 5 GAUGE -->
+    <details class="station" id="gauge" data-title="Inside the gauge">
+      <summary><span class="sn">05</span><h2>Inside the gauge</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="box">
+          <h3 style="margin-bottom:8px">Accuracy grades</h3>
+          <p style="max-width:72ch">Dial gauges are rated by accuracy grade under the standard ASME B40.100. Each grade allows an error, as a percent of span (the full range of the dial). Some grades hold the same error across the whole dial; others allow more near the ends.</p>
+          <table class="std" style="margin-top:10px"><caption class="sr-only">ASME B40.100 accuracy grades</caption>
+            <thead><tr><th scope="col">Grade</th><th scope="col">Error allowed (% of span)</th><th scope="col">Typical use</th></tr></thead>
+            <tbody>
+              <tr><td><b>4A</b></td><td>±0.1&nbsp;%</td><td>Lab and test gauges</td></tr>
+              <tr><td><b>3A</b></td><td>±0.25&nbsp;%</td><td>Test gauges</td></tr>
+              <tr><td><b>2A</b></td><td>±0.5&nbsp;%</td><td>Process gauges</td></tr>
+              <tr><td><b>1A</b></td><td>±1&nbsp;%</td><td>Industrial gauges</td></tr>
+              <tr><td><b>A</b></td><td>±1&nbsp;% in the middle half, ±2&nbsp;% in the outer quarters</td><td>Industrial gauges</td></tr>
+              <tr><td><b>B</b></td><td>±2&nbsp;% middle, ±3&nbsp;% ends</td><td>Commercial gauges</td></tr>
+              <tr><td><b>C</b></td><td>±3&nbsp;% middle, ±4&nbsp;% ends</td><td>Commercial gauges</td></tr>
+              <tr><td><b>D</b></td><td>±5&nbsp;%</td><td>Commercial gauges</td></tr>
+            </tbody>
+          </table>
+          <p style="max-width:72ch;margin-top:10px">Example: a Grade A gauge, 0–100&nbsp;psi. Between 25 and 75&nbsp;psi it is good to ±1&nbsp;psi. Below 25 or above 75&nbsp;psi, only ±2&nbsp;psi. That is one more reason to pick a range that puts the normal reading mid-scale.</p>
+        </div>
+        <div class="callout"><strong>Checking a gauge?</strong> The reference you compare against should be a better grade than the gauge you're checking. A 3A test gauge can check a Grade A process gauge; another Grade A gauge can't really tell you which one is wrong.</div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Viscosity and fill fluids</h3>
+          <p style="max-width:72ch"><b>Viscosity</b> is a fluid's resistance to flow: honey is high, water is low. In a liquid-filled gauge, that resistance is the point: the fill slows the pointer, so it holds steady against vibration and pulsation. Viscosity changes with temperature. Glycerin, the usual fill, thickens in the cold and can make the pointer sluggish, so gauges in cold service often use silicone fluid instead. Viscosity comes back in the flow weeks, where it decides how a fluid moves through a pipe.</p>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortElem"></div><div class="box alt" style="margin-top:14px"><h3 style="margin-bottom:8px">How close is close enough?</h3><div id="accCheck" style="display:grid;gap:10px"></div></div></div>
+      </div>
+    </details>
+
+    <!-- 6 SWITCH -->
+    <details class="station" id="switch" data-title="Switches">
+      <summary><span class="sn">06</span><h2>Pressure switches, old and new</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="box">
+          <h3 style="margin-bottom:8px">The Mercoid switch</h3>
+          <p style="max-width:72ch">On older steam boilers you may still find round pressure switches with glass covers. Inside, a Bourdon tube carries a small glass bulb partly filled with mercury, a metal that's liquid at room temperature and conducts electricity. As pressure rises, the tube flexes and tilts the bulb until the mercury rolls onto a pair of electrodes (two metal contacts) and completes the circuit. So many were sold under the brand name <b>Mercoid</b> that the name stuck.</p>
+          <p style="max-width:72ch;margin-top:8px"><b>Why they were popular:</b> the contacts are sealed inside glass, so oil mist, dirt, dust, and corrosion can't foul them. Any spark stays inside the sealed bulb, so it can't set off an explosive atmosphere.</p>
+          <p style="max-width:72ch;margin-top:8px"><b>Their drawbacks:</b> vibration can make the mercury bounce and the contact flicker. They only work mounted at the right angle (never on anything that moves). And a broken bulb is a mercury spill. Treat it the way Session 1 taught: don't touch it, clear the area, and report it.</p>
+          <p style="max-width:72ch;margin-top:8px"><b>Not just pressure:</b> you'll also see Mercoid <b>level</b> switches. A float rides the liquid and moves a magnetic armature up and down inside a sealed, nonmagnetic tube. A magnet outside the tube follows the armature and tips the switch. The process liquid never touches the switch, and there's no shaft seal to leak. Level switches get their own look in the level unit.</p>
+        </div>
+        <div class="box" id="mercSim" style="display:grid;gap:12px">
+          <h3>Watch a Mercoid work</h3>
+          <p style="max-width:72ch">Move the slider or press <b>Play</b>. Pressure uncurls the Bourdon tube, the tube tips the glass bulb, and the mercury rolls to the low end. When it reaches the electrodes, the circuit closes. Watch the readings: it closes and opens at different pressures.</p>
+          <div class="row"><button class="btn primary" id="mcPlay">▶ Play</button><span role="group" aria-label="Electrode end" id="mcEnd" class="row" style="gap:6px"><button class="btn" data-e="L" aria-pressed="true">Close on rise</button><button class="btn" data-e="R" aria-pressed="false">Open on rise</button></span></div>
+          <div class="field" style="max-width:520px"><label for="mcP">Pressure on the Bourdon tube</label><input type="range" id="mcP" min="0" max="100" step="1" value="20"></div>
+          <svg id="mcSvg" viewBox="0 0 640 360" role="img" aria-label="Mercoid pressure switch drawing" style="width:100%;max-width:640px;background:#fff;border:1px solid var(--line,#d6dbe3);border-radius:8px"></svg>
+          <p id="mcOut" aria-live="polite" style="max-width:72ch"></p>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Today's pressure switches</h3>
+          <p style="max-width:72ch">Mercury is out. New switches do the same job two ways.</p>
+          <ul style="margin:8px 0 0;padding-left:1.3em;max-width:72ch">
+            <li><b>Snap-action (mechanical).</b> A diaphragm, piston, or Bourdon tube pushes against an adjustable range spring. At the setpoint it trips a small snap-action switch, whose over-center spring flips the contacts open or closed in an instant. No power is needed to sense, and the housing can be sealed or explosion-proof. You set the trip point with an adjusting screw; some models add a second screw for deadband.</li>
+            <li><b>Electronic.</b> A pressure sensor feeds a small circuit, usually with a digital display. You key in the <b>set point</b> (where it trips) and the <b>reset point</b> (where it releases); the gap between them is the deadband. The output is a transistor (PNP or NPN) for a PLC input, sometimes a relay, and many also send a 4–20&nbsp;mA signal so one device is both switch and transmitter. It needs power to work.</li>
+          </ul>
+          <p style="max-width:72ch;margin-top:8px">Old or new, the job is the same: open or close a contact at a set pressure. And "normal" still means at rest, as the next box explains.</p>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">"Normal" is not normal operation</h3>
+          <p style="max-width:72ch">A switch's <b>normal status</b> is its condition at rest, with minimum pressure applied. That is how it's drawn on a schematic. It is <i>not</i> how the switch sits while the plant runs. A low-pressure switch on a pump discharge that trips at 20&nbsp;psi rising sits tripped all day while the pump makes 60&nbsp;psi. If it is wired NO, its contacts are closed the whole time the pump is running. They open on low pressure, which is what sounds the alarm.</p>
+        </div>
+        <div class="callout"><strong>Reading deadband.</strong> A switch that trips at 67&nbsp;psi rising and resets at 63&nbsp;psi falling stays tripped anywhere between 63 and 67&nbsp;psi if it got there from above. To know its state, you have to know which way the pressure came from.</div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt"><h3 style="margin-bottom:8px">Open or closed?</h3><p style="max-width:72ch;margin-bottom:10px">For each switch, decide whether its contact is open or closed right now.</p><div id="swCheck" style="display:grid;gap:10px"></div></div></div>
+      </div>
+    </details>
+
+    <!-- 7 TERMS -->
+    <details class="station" id="terms" data-title="Key terms">
+      <summary><span class="sn">07</span><h2>Key terms match-up</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>These are terms from both Week 2 lectures and this page. Click a term, then click the definition that fits. When every term has a match, press <b>Check matches</b>. Clear a round on the first try to earn three stars.</p></div>
+        <div id="matchTerms"></div>
+      </div>
+    </details>
+
+    <!-- 8 QUIZ -->
+    <details class="station" id="quiz" data-title="Final check">
+      <summary><span class="sn">08</span><h2>Final check</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>Thirteen questions covering the whole week. Answer them all, then check. Each one explains the right answer.</p></div>
+        <form class="quiz" id="quizForm"></form>
+        <div class="row"><button class="btn primary" id="quizCheck">Check answers</button><button class="btn" id="quizReset">Start over</button><span class="score" id="quizScore" aria-live="polite"></span></div>
+        <div class="box alt" style="display:grid;gap:10px">
+          <h3>Explain it simply</h3>
+          <p style="max-width:72ch">The textbook's author says the best way to learn is to explain an idea as simply as you can without getting it wrong. Pick one idea from this week (head, why a gauge reads 0 in open air, the four scales, or why "normal" isn't normal operation) and explain it below in plain words. Your notes stay in this browser.</p>
+          <label for="reflect" class="sr-only">Your explanation</label>
+          <textarea id="reflect" placeholder="A gauge reads 0 in open air because..."></textarea>
+          <div class="row"><button class="btn" id="copyReflect">Copy my explanation</button><span id="copyMsg" class="fb" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    <p><b>Source and credit.</b> Parts of this page are adapted from Tony R. Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Version 2.33: Chapter 2 (section 2.11, "Elementary fluid mechanics"), Chapter 9 (section 9.5, "Pressure switches"), and Chapter 19, "Continuous pressure measurement." Get the latest revision free at <a href="https://www.ibiblio.org/kuphaldt/socratic/sinst/">ibiblio.org</a>. The textbook is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.</p>
+    <p style="margin-top:6px">Weather records from the National Weather Service and NOAA. Accuracy grades from ASME B40.100 as published by gauge makers. The activities, wording, and history notes were written for IET 1113 and are not part of the original text. Practice problems adapted from the IET 1113 Chapter 2 and Chapter 19 study guides. Page design and interactive engines adapted from the Week 1 Deeper Dig.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const PFX="w2r1:";
+const store={get(k,d){try{const v=localStorage.getItem(PFX+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v));}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== accordion + progress ===== */
+const panels=$$("details.station");
+const done=store.get("done",{});
+panels.forEach((p,i)=>{
+  const next=panels[i+1];
+  const f=document.createElement("div"); f.className="foot";
+  f.innerHTML=`<label class="done-row"><input type="checkbox" data-done="${p.id}"> Mark this station done</label><div class="pn">${next?`<button type="button" class="btn primary" data-next="${next.id}">Next: ${esc(next.dataset.title)} →</button>`:`<button type="button" class="btn" data-next="">Close this station</button>`}</div>`;
+  p.querySelector(".st-body").appendChild(f);
+  p.addEventListener("toggle",()=>{ if(!p.open) return; panels.forEach(o=>{ if(o!==p&&o.open) o.open=false; }); });
+});
+function openSection(id){const t=document.getElementById(id); if(!t) return; t.open=true; t.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}); t.querySelector("summary").focus({preventScroll:true});}
+$$("[data-next]").forEach(b=>b.addEventListener("click",()=>{const cur=b.closest("details.station"); cur.open=false; if(b.dataset.next) openSection(b.dataset.next); else cur.scrollIntoView({block:"nearest"});}));
+function renderProgress(){let n=0; panels.forEach(p=>{const d=!!done[p.id]; if(d)n++; p.classList.toggle("done",d);}); $("#progText").textContent=`${n} of ${panels.length} done`; $("#progBar").style.width=(n/panels.length*100)+"%";}
+$$("[data-done]").forEach(cb=>{cb.checked=!!done[cb.dataset.done]; cb.addEventListener("change",()=>{done[cb.dataset.done]=cb.checked; store.set("done",done); renderProgress();});});
+function markDone(id){ if(!done[id]){ done[id]=true; store.set("done",done); const cb=document.querySelector(`[data-done="${id}"]`); if(cb) cb.checked=true; renderProgress(); } }
+renderProgress();
+
+/* ===== generic SORT engine ===== */
+function makeSort(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const best=store.get(cfg.key+"Best",cfg.rounds.map(()=>0));
+  const ZN=Object.fromEntries(cfg.zones.map(z=>[z.k,`${z.t}${z.v?" ("+z.v.toLowerCase()+")":""}`]));
+  let R=0;
+  const ns=r=>({place:{},right:{},wrong:{},checks:0,sel:null,complete:false,order:shuffle(cfg.rounds[r].cards.map(c=>c.id))});
+  const SS=cfg.rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0 / 0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <p data-r="note" style="font-size:.92em;color:var(--muted)"></p>
+  <div class="banner" data-r="banner" hidden></div>
+  <div><span class="label">Cards to sort</span><div class="pool" data-r="pool" aria-label="Cards not yet placed"></div></div>
+  <div class="zones auto" data-r="zones"></div>
+  <div class="row"><button class="btn primary" data-r="check">Check my sort</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const cardById=id=>cfg.rounds[R].cards.find(c=>c.id===id);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const st=SS[R], RD=cfg.rounds[R];
+    const rb=q("rb"); rb.innerHTML="";
+    if(cfg.rounds.length>1) cfg.rounds.forEach((r,i)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",i===R);b.textContent=`Round ${i+1}${best[i]?" "+starStr(best[i]):""}`;b.addEventListener("click",()=>{R=i;render();});rb.appendChild(b);});
+    q("note").textContent=RD.note||"";
+    const mk=id=>{
+      const c=cardById(id), b=document.createElement("button"); b.type="button"; b.className="scard";
+      if(st.sel===id) b.classList.add("sel");
+      if(st.right[id]){b.classList.add("right"); if(c.note) b.classList.add("note");} else if(st.wrong[id]) b.classList.add("wrong");
+      const mark=st.right[id]?`<span class="mk ok" aria-hidden="true">✓</span>`:st.wrong[id]?`<span class="mk no" aria-hidden="true">✗</span>`:"";
+      b.innerHTML=`<span>${mark}${esc(c.t)}</span>${c.sys?`<span class="sys">${esc(c.sys)}</span>`:""}<span class="why">${esc(c.w)}</span>`;
+      const where=st.place[id]?`placed in ${ZN[st.place[id]]}`:"not placed";
+      b.setAttribute("aria-label",`${c.t}. ${st.right[id]?"Correct, ":st.wrong[id]?"Not right, move it. ":""}${where}.`);
+      b.setAttribute("aria-pressed",st.sel===id);
+      if(!st.right[id]&&!st.complete){ b.draggable=true;
+        b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",rootId+"|"+id);e.dataTransfer.effectAllowed="move";b.classList.add("dragging");});
+        b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+      } else b.setAttribute("aria-disabled","true");
+      b.addEventListener("click",e=>{e.stopPropagation(); if(st.right[id]||st.complete) return; st.sel=st.sel===id?null:id; if(st.sel) say(`${c.t} selected. Now choose a box.`); render();});
+      return b;
+    };
+    const pool=q("pool"); pool.innerHTML="";
+    st.order.filter(id=>!st.place[id]).forEach(id=>pool.appendChild(mk(id)));
+    pool.classList.toggle("empty",!pool.children.length);
+    const zw=q("zones"); zw.innerHTML="";
+    cfg.zones.forEach(z=>{
+      const d=document.createElement("div"); d.className="zone"; d.setAttribute("role","group"); d.setAttribute("aria-label",ZN[z.k]);
+      if(st.sel) d.classList.add("armed");
+      const h=document.createElement("button"); h.type="button"; h.className="zone-head";
+      h.innerHTML=`${z.v?`<span class="vb">${esc(z.v)}</span>`:""}${esc(z.t)}`;
+      h.setAttribute("aria-label",st.sel?`Put ${cardById(st.sel).t} in ${ZN[z.k]}`:ZN[z.k]);
+      d.appendChild(h);
+      const cw=document.createElement("div"); cw.className="zone-cards";
+      RD.cards.filter(c=>st.place[c.id]===z.k).forEach(c=>cw.appendChild(mk(c.id)));
+      d.appendChild(cw);
+      d.addEventListener("click",()=>{ if(st.sel) place(st.sel,z.k); });
+      d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over");});
+      d.addEventListener("dragleave",()=>d.classList.remove("over"));
+      d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id))place(id,z.k);});
+      zw.appendChild(d);
+    });
+    pool.ondragover=e=>e.preventDefault();
+    pool.ondrop=e=>{e.preventDefault();const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id)&&!st.right[id]){delete st.place[id];delete st.wrong[id];render();}};
+    pool.onclick=()=>{ if(st.sel&&st.place[st.sel]){ delete st.place[st.sel]; delete st.wrong[st.sel]; st.sel=null; render(); } };
+    const n=RD.cards.length, ok=RD.cards.filter(c=>st.right[c.id]).length;
+    q("score").textContent=`${ok} / ${n}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]); q("best").setAttribute("aria-label",`Best: ${best[R]} of 3 stars`);
+    const ban=q("banner");
+    if(st.complete){
+      const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=SS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${cfg.rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();});
+    } else ban.hidden=true;
+  }
+  function place(id,zk){const st=SS[R]; if(st.right[id]||st.complete) return; st.place[id]=zk; delete st.wrong[id]; st.sel=null; say(`${cardById(id).t} placed in ${ZN[zk]}.`); q("fb").textContent=""; q("fb").className="fb"; render();}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=SS[R], RD=cfg.rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=RD.cards.filter(c=>!st.place[c.id]).length;
+      if(open){fb.className="fb no";fb.textContent=`Place all ${RD.cards.length} cards first. ${open} still in the pile.`;say(fb.textContent);return;}
+      st.checks++;
+      RD.cards.forEach(c=>{ if(st.right[c.id]) return; if(c.z.includes(st.place[c.id])){st.right[c.id]=true;delete st.wrong[c.id];} else st.wrong[c.id]=true; });
+      const ok=RD.cards.filter(c=>st.right[c.id]).length;
+      if(ok===RD.cards.length){
+        st.complete=true; const s=st.checks===1?3:st.checks===2?2:1;
+        if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);}
+        fb.className="fb ok"; fb.textContent=`All ${RD.cards.length} sorted correctly!`;
+        if(cfg.onDone && best.every(b=>b>0)) cfg.onDone();
+      } else { fb.className="fb no"; fb.textContent=`${ok} of ${RD.cards.length} correct. Cards marked ✗ say why. Move them and check again.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+
+/* ===== generic MATCH engine ===== */
+function makeMatch(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const V=cfg.items, rounds=cfg.rounds, L="ABCDEFGH";
+  const best=store.get(cfg.key+"Best",rounds.map(()=>0));
+  let R=0;
+  const ns=r=>{let o; do{o=shuffle(rounds[r]);}while(rounds[r].length>1&&o.every((v,i)=>v===rounds[r][i])); return {defOrder:o,pairs:{},right:{},wrong:{},checks:0,selT:null,selD:null,complete:false};};
+  const MS=rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <div class="banner" data-r="banner" hidden></div>
+  <div class="match-grid"><div class="mcol"><span class="label">${esc(cfg.leftLabel||"Terms")}</span><div class="mcol" data-r="terms"></div></div><div class="mcol"><span class="label">${esc(cfg.rightLabel||"Definitions")}</span><div class="mcol" data-r="defs"></div></div></div>
+  <div class="row"><button class="btn primary" data-r="check">Check matches</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const rb=q("rb"); rb.innerHTML="";
+    if(rounds.length>1) rounds.forEach((_,r)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",r===R);b.textContent=`Round ${r+1}${best[r]?" "+starStr(best[r]):""}`;b.addEventListener("click",()=>{R=r;render();});rb.appendChild(b);});
+    const st=MS[R], terms=rounds[R];
+    const pairOfDef={}; Object.entries(st.pairs).forEach(([t,d])=>pairOfDef[d]=+t);
+    const T=q("terms"); T.innerHTML="";
+    terms.forEach(t=>{
+      const [name,abbr]=V[t], d=st.pairs[t];
+      const b=document.createElement("button"); b.type="button"; b.className="mitem";
+      if(st.selT===t) b.classList.add("sel"); if(d!==undefined) b.classList.add("paired");
+      if(st.right[t]) b.classList.add("right"); else if(st.wrong[t]) b.classList.add("wrong");
+      const Lt=d!==undefined?L[st.defOrder.indexOf(d)]:"?";
+      const status=st.right[t]?"Correct":st.wrong[t]?"Not a match. Pick again.":d!==undefined?`Matched to ${Lt}`:"No match yet";
+      b.innerHTML=`<span class="tag" aria-hidden="true">${st.right[t]?"✓":st.wrong[t]?"✗":Lt}</span><span><span class="t">${esc(name)}${abbr?` (${esc(abbr)})`:""}</span><span class="sub">${status}</span></span>`;
+      b.setAttribute("aria-label",`${name}. ${status}.`); b.setAttribute("aria-pressed",st.selT===t);
+      b.addEventListener("click",()=>{ if(st.right[t]||st.complete) return; if(st.selD!==null) pair(t,st.selD); else {st.selT=st.selT===t?null:t; if(st.selT!==null) say(`${name} selected. Now choose its match.`);} render(); });
+      T.appendChild(b);
+    });
+    const D=q("defs"); D.innerHTML="";
+    st.defOrder.forEach((d,i)=>{
+      const b=document.createElement("button"); b.type="button"; b.className="mitem"; const owner=pairOfDef[d];
+      if(st.selD===d) b.classList.add("sel");
+      if(owner!==undefined){ b.classList.add("paired"); if(st.right[owner]) b.classList.add("right"); else if(st.wrong[owner]) b.classList.add("wrong"); }
+      b.innerHTML=`<span class="tag" aria-hidden="true">${L[i]}</span><span><span class="d">${esc(V[d][2])}</span>${owner!==undefined?`<span class="sub">Matched: ${esc(V[owner][0])}</span>`:""}</span>`;
+      b.setAttribute("aria-label",`Choice ${L[i]}: ${V[d][2]}`); b.setAttribute("aria-pressed",st.selD===d);
+      b.addEventListener("click",()=>{ if(st.complete) return; if(owner!==undefined&&st.right[owner]) return; if(st.selT!==null) pair(st.selT,d); else {st.selD=st.selD===d?null:d; if(st.selD!==null) say(`Choice ${L[i]} selected. Now choose its term.`);} render(); });
+      D.appendChild(b);
+    });
+    q("score").textContent=`${terms.filter(t=>st.right[t]).length} / ${terms.length}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]);
+    const ban=q("banner");
+    if(st.complete){ const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=MS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{MS[R]=ns(R);q("fb").textContent="";render();});
+    } else ban.hidden=true;
+  }
+  function pair(t,d){const st=MS[R]; Object.keys(st.pairs).forEach(k=>{ if(st.pairs[k]===d&&!st.right[k]) delete st.pairs[k]; }); st.pairs[t]=d; delete st.wrong[t]; st.selT=null; st.selD=null; say(`${V[t][0]} matched.`); q("fb").textContent=""; q("fb").className="fb";}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=MS[R], terms=rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=terms.filter(x=>!st.right[x]&&st.pairs[x]===undefined).length;
+      if(open){fb.className="fb no";fb.textContent=`Match all ${terms.length} first. ${open} still need a match.`;return;}
+      st.checks++;
+      terms.forEach(x=>{ if(st.right[x]) return; if(st.pairs[x]===x) st.right[x]=true; else st.wrong[x]=true; });
+      const ok=terms.filter(x=>st.right[x]).length;
+      if(ok===terms.length){ st.complete=true; const s=st.checks===1?3:st.checks===2?2:1; if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);} fb.className="fb ok"; fb.textContent=`All ${terms.length} correct!`; if(cfg.onDone&&best.every(b=>b>0)) cfg.onDone(); }
+      else { fb.className="fb no"; fb.textContent=`${ok} of ${terms.length} correct. Items marked ✗ need a new match.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){MS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+/* ===== Read / Try it tabs ===== */
+function rtOrder(st){return Array.from(st.querySelectorAll(".rt-tabs .btn")).map(b=>b.dataset.rt);}
+function rtName(st,k){const b=st.querySelector(`.rt-tabs .btn[data-rt="${k}"]`);return b?b.textContent.replace(/^[^A-Za-z]+/,"").trim():k;}
+function setRT(st,which){st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rt===which));
+  st.querySelectorAll(".rt").forEach(p=>p.hidden=p.dataset.rt!==which);
+  const nb=st.querySelector(".foot [data-next]"); if(!nb) return;
+  if(!nb.dataset.orig) nb.dataset.orig=nb.textContent;
+  const o=rtOrder(st), i=o.indexOf(which);
+  nb.textContent=i<o.length-1?`Next: ${rtName(st,o[i+1])} →`:nb.dataset.orig;}
+$$("details.station").forEach(st=>{
+  if(!st.querySelector(".rt-tabs")) return;
+  st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.addEventListener("click",()=>setRT(st,b.dataset.rt)));
+  st.querySelector(".foot").addEventListener("click",e=>{
+    const nb=e.target.closest("[data-next]"); if(!nb) return;
+    const o=rtOrder(st), cur=o.find(k=>!st.querySelector(`.rt[data-rt="${k}"]`).hidden), i=o.indexOf(cur);
+    if(i>=o.length-1) return;
+    e.stopPropagation(); e.preventDefault(); setRT(st,o[i+1]);
+    st.querySelector(".rt-tabs").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});},true);
+  setRT(st,"read");
+});
+$$("details.station").forEach(st=>st.addEventListener("toggle",()=>{ if(st.open){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}))); return; }
+  if(st.querySelector(".rt-tabs")) setRT(st,"read");
+  st.querySelectorAll(".tryopen").forEach(b=>{b.nextElementSibling.hidden=true;b.setAttribute("aria-expanded","false");b.textContent="✍ Ready? Try it ▸";b.classList.add("primary");});}));
+$$(".tryopen").forEach(b=>b.addEventListener("click",()=>{const act=b.nextElementSibling; const open=act.hidden; act.hidden=!open;
+  b.setAttribute("aria-expanded",open); b.textContent=open?"✍ Hide activity ▾":"✍ Ready? Try it ▸"; b.classList.toggle("primary",!open);}));
+/* ===== PRACTICE engine (number answers, generated problems) ===== */
+const fmt=(v,d=2)=>Number(v.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function makePractice(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const need=cfg.need||5;
+  let right=store.get(cfg.key+"Right",0), mode="mix", cur=null, tries=0;
+  root.style.display="grid"; root.style.gap="12px";
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="row" role="group" aria-label="Problem type" data-p="modes"></div>
+  ${cfg.ref?`<div class="formula" style="white-space:pre-line">${cfg.ref}</div>`:""}
+  <div class="box" style="display:grid;gap:10px">
+    <p data-p="q" style="max-width:72ch"></p>
+    <div class="row"><label class="sr-only" for="${rootId}In">Your answer</label><input id="${rootId}In" data-p="in" type="text" inputmode="decimal" autocomplete="off" style="width:9em;padding:8px 10px;border:1px solid var(--line,#c9ced6);border-radius:6px;font-size:1em"><span data-p="unit" style="font-weight:600"></span>
+    <button class="btn primary" data-p="check">Check</button><button class="btn" data-p="work">Show work</button><button class="btn" data-p="new">New problem</button></div>
+    <span class="fb" data-p="fb" aria-live="polite"></span>
+    <pre data-p="wk" hidden style="white-space:pre-wrap;margin:0;font:inherit;background:var(--soft,#f4f6f9);padding:10px;border-radius:6px"></pre>
+  </div>
+  <p data-p="count" style="font-size:.95em"></p>`;
+  const q=n=>root.querySelector(`[data-p="${n}"]`);
+  const modes=q("modes");
+  [["mix","Mixed"]].concat(cfg.gens.map((g,i)=>[String(i),g.label])).forEach(([k,l])=>{const b=document.createElement("button");b.className="btn";b.dataset.m=k;b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.addEventListener("click",()=>{mode=k;modes.querySelectorAll(".btn").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));next();});modes.appendChild(b);});
+  function count(){q("count").textContent=right>=need?`✓ ${need} or more correct. This activity is done; keep practicing if you like.`:`Correct so far: ${right} of ${need} needed.`;}
+  function next(){const g=mode==="mix"?pick(cfg.gens):cfg.gens[+mode]; cur=g.make(); tries=0;
+    q("q").innerHTML=cur.q; q("unit").textContent=cur.unit; q("in").value=""; q("fb").textContent=""; q("fb").className="fb"; q("wk").hidden=true; q("wk").textContent=cur.work;}
+  function check(){const raw=q("in").value.replace(/,/g,"").trim(); const v=parseFloat(raw); const fb=q("fb");
+    if(raw===""||isNaN(v)){fb.className="fb no";fb.textContent="Type a number first.";return;}
+    tries++; const tol=Math.max(Math.abs(cur.ans)*(cur.tol||0.01),cur.abs||0.005);
+    if(Math.abs(v-cur.ans)<=tol){fb.className="fb ok";fb.textContent=`Right: ${fmt(cur.ans,cur.dp)} ${cur.unit}.`;
+      if(!cur.counted){cur.counted=true; right++; store.set(cfg.key+"Right",right); count(); if(right>=need&&cfg.onDone) cfg.onDone();}}
+    else{fb.className="fb no";fb.textContent=tries<2?"Not quite. Try again, or press Show work.":`The answer is ${fmt(cur.ans,cur.dp)} ${cur.unit}. Press Show work to see how.`; if(tries>=2) cur.counted=true;}}
+  q("check").addEventListener("click",check);
+  q("in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check();}});
+  q("work").addEventListener("click",()=>{q("wk").hidden=!q("wk").hidden;});
+  q("new").addEventListener("click",next);
+  next(); count();
+  if(right>=need&&cfg.onDone) cfg.onDone();
+}
+
+/* ===== CHOICE CHECK engine (pick one answer per item) ===== */
+function makeChoice(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const ans=store.get(cfg.key,{});
+  cfg.items.forEach((s,i)=>{
+    const d=document.createElement("div"); d.className="box sig";
+    d.innerHTML=`<p><b>${i+1}.</b> ${s.t}</p><div class="row" role="group" aria-label="Item ${i+1}">${s.o.map((o,j)=>`<button class="btn" data-a="${j}">${esc(o)}</button>`).join("")}<span class="fb" aria-live="polite"></span></div><p class="why">${esc(s.w)}</p>`;
+    const answer=a=>{const fb=d.querySelector(".fb");d.classList.add("answered");d.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===a));
+      if(a===s.a){fb.className="fb ok";fb.textContent="Right.";}else{fb.className="fb no";fb.textContent="Not this time. Read why below.";}
+      ans[i]=a;store.set(cfg.key,ans);if(cfg.items.every((x,j)=>ans[j]===x.a)&&cfg.onDone)cfg.onDone();};
+    d.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
+    root.appendChild(d); if(ans[i]!==undefined) answer(ans[i]);
+  });
+}
+
+/* ===== 1 WHERE ===== */
+makeSort("sortWx",{key:"wx",title:"You try it: read the barometer",
+  intro:"Sort each sea-level barometer reading. As a rough guide, above about 30.2 inHg is high pressure and below about 29.8 inHg is low.",
+  zones:[{k:"hi",t:"High pressure",v:"Fair weather"},{k:"norm",t:"Near normal",v:"Steady"},{k:"lo",t:"Low pressure",v:"Storm"}],
+  rounds:[{cards:[
+    {id:"x1",t:"30.50 inHg on a clear, cold winter morning",z:["hi"],w:"Well above 30.2 inHg: cold, dense air, a classic high."},
+    {id:"x2",t:"30.35 inHg and rising",z:["hi"],w:"Above 30.2 inHg: high pressure, usually fair."},
+    {id:"x3",t:"29.92 inHg",z:["norm"],w:"Standard sea-level pressure: right in the normal band."},
+    {id:"x4",t:"30.05 inHg",z:["norm"],w:"Between 29.8 and 30.2 inHg: near normal."},
+    {id:"x5",t:"29.55 inHg and falling",z:["lo"],w:"Below 29.8 inHg and dropping: a storm is likely on the way."},
+    {id:"x6",t:"29.20 inHg with heavy rain",z:["lo"],w:"Well below normal: a strong low."},
+    {id:"x7",t:"26.58 inHg: Hurricane Camille at landfall, 1969",z:["lo"],w:"More than 3 inHg below normal, one of the lowest readings ever taken in the United States."},
+    {id:"x8",t:"32.01 inHg: Agata, Siberia, 1968",z:["hi"],w:"The world record high, in a bitterly cold air mass."}
+  ]}],
+  onDone:()=>markDone("where")});
+
+/* ===== 2 WHAT ===== */
+makePractice("pracUnits",{key:"units",title:"You try it: pressure in any unit",
+  intro:"Pick a type, or leave it on Mixed. Answers within 1 % count. Get 5 right to finish this station.",
+  ref:"psi = lb ÷ in²\n1 psi = 6.895 kPa = 27.7 inH₂O (60 °F) = 2.036 inHg\n1 bar = 100 kPa",
+  gens:[
+    {label:"Force ÷ area",make(){const F=pick([50,80,120,200,300,450,600]),A=pick([2,4,5,8,10,12]);const a=F/A;return{q:`A force of <b>${F} lb</b> pushes on <b>${A} in²</b>. What is the pressure?`,ans:a,unit:"psi",dp:2,work:`P = F ÷ A = ${F} lb ÷ ${A} in² = ${fmt(a,2)} psi`};}},
+    {label:"psi → kPa",make(){const p=pick([5,10,15,25,30,50,60,100,150]);const a=p*6.895;return{q:`Convert <b>${p} psi</b> to kPa.`,ans:a,unit:"kPa",dp:1,work:`${p} psi × 6.895 kPa/psi = ${fmt(a,1)} kPa`};}},
+    {label:"kPa → psi",make(){const k=pick([100,150,200,250,350,500,700]);const a=k/6.895;return{q:`A dual-scale gauge reads <b>${k} kPa</b>. How many psi?`,ans:a,unit:"psi",dp:1,work:`${k} kPa ÷ 6.895 kPa/psi = ${fmt(a,1)} psi`};}},
+    {label:"bar → psi",make(){const b=pick([1,2,3,5,6,10]);const a=b*100/6.895;return{q:`An imported gauge reads <b>${b} bar</b>. How many psi?`,ans:a,unit:"psi",dp:1,work:`${b} bar × 100 kPa/bar = ${b*100} kPa\n${b*100} kPa ÷ 6.895 kPa/psi = ${fmt(a,1)} psi`};}},
+    {label:"psi → inH₂O",make(){const p=pick([0.25,0.5,1,2,3,5]);const a=p*27.7;return{q:`Convert <b>${p} psi</b> to inches of water (60 °F).`,ans:a,unit:"inH₂O",dp:1,work:`${p} psi × 27.7 inH₂O/psi = ${fmt(a,1)} inH₂O`};}},
+    {label:"psi → inHg",make(){const p=pick([1,2,5,7.5,10,14.7]);const a=p*2.036;return{q:`Convert <b>${p} psi</b> to inches of mercury.`,ans:a,unit:"inHg",dp:2,work:`${p} psi × 2.036 inHg/psi = ${fmt(a,2)} inHg`};}}
+  ],onDone:()=>markDone("what")});
+
+/* ===== 3 LIQUID ===== */
+makePractice("pracLiquid",{key:"liq",title:"You try it: head, pistons, and manometers",
+  intro:"All liquids here are water. Answers within 1 % count. Get 5 right to finish this station.",
+  ref:"1 ft of water ≈ 0.433 psi   |   2.31 ft of water = 1 psi\nForce = pressure × area\nheight = distance along tube × sin(angle)",
+  gens:[
+    {label:"Feet → psi",make(){const h=pick([5,8,10,12,15,20,25,30,40,60]);const a=h*0.433;return{q:`What is the pressure at the bottom of <b>${h} ft</b> of water?`,ans:a,unit:"psi",dp:2,work:`${h} ft × 0.433 psi/ft = ${fmt(a,2)} psi`};}},
+    {label:"psi → feet",make(){const p=pick([2,5,8,10,15,20]);const a=p*2.31;return{q:`A gauge at the bottom of an open water tank reads <b>${p} psi</b>. How deep is the water?`,ans:a,unit:"ft",dp:1,work:`${p} psi × 2.31 ft/psi = ${fmt(a,1)} ft`};}},
+    {label:"Gauge location error",make(){const h=pick([4,6,8,10,12,15,20]);const below=Math.random()<.5;const a=h*0.433;return{q:`A gauge is mounted <b>${h} ft ${below?"below":"above"}</b> its tap on a water line, and the impulse line stays full. It reads <b>${below?"high":"low"}</b>. By how many psi?`,ans:a,unit:"psi",dp:2,work:`Error = ${h} ft × 0.433 psi/ft = ${fmt(a,2)} psi, reading ${below?"high":"low"}.`};}},
+    {label:"Pistons",make(){const p=pick([50,100,150,200,500]),A=pick([2,4,5,10,20]);const a=p*A;return{q:`A hydraulic line is at <b>${p} psi</b>. What force does it make on a <b>${A} in²</b> piston?`,ans:a,unit:"lb",dp:0,work:`F = P × A = ${p} psi × ${A} in² = ${fmt(a,0)} lb`};}},
+    {label:"Inclined manometer",make(){const x=pick([4,6,8,10,12]),th=pick([10,15,20,30]);const a=x*Math.sin(th*Math.PI/180);return{q:`An inclined water manometer is tilted <b>${th}°</b> from horizontal. The water moves <b>${x} in</b> along the tube. What pressure is that?`,ans:a,unit:"inH₂O",dp:2,tol:.02,work:`height = ${x} in × sin ${th}° = ${x} × ${fmt(Math.sin(th*Math.PI/180),3)} = ${fmt(a,2)} inH₂O`};}}
+  ],onDone:()=>markDone("liquid")});
+
+
+/* ===== 3c PISTON SIM ===== */
+(function(){
+  const svg=document.getElementById("psSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  const $=id=>document.getElementById(id);
+  let a=1, A=10, pred=false, q=null, psRight=store.get("psRight",0);
+  const el=(t,at)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e;};
+  const txt=(x,y,s,at={})=>{const e=el("text",Object.assign({x,y,"font-size":13,"font-family":"Arial, sans-serif",fill:"#1d2633"},at));e.textContent=s;return e;};
+  const OIL="#e8c463", OILE="#b8912a", STEEL="#8a94a3", RED="#c0392b", GRN="#2e7d32";
+  const n=(v,d)=>Number(v.toFixed(d)).toLocaleString("en-US",{maximumFractionDigits:d});
+  function vals(){const F=+$("psF").value, x=+$("psX").value, P=F/a, Fo=P*A, xo=x*a/A; return {F,x,P,Fo,xo};}
+  function arrow(x,y1,y2,col,w=14){ // shaft from y1 to y2, head at y2
+    const dir=y2>y1?1:-1; el("line",{x1:x,y1,x2:x,y2:y2-dir*14,stroke:col,"stroke-width":6});
+    el("path",{d:`M${x-w/2-4},${y2-dir*16} L${x+w/2+4},${y2-dir*16} L${x},${y2} Z`,fill:col});}
+  function draw(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const v=vals(), K=22, wS=Math.sqrt(a)*K+8, wB=Math.sqrt(A)*K+8, cS=150, cB=440, yBot=300, ppi=18;
+    const ySp=150+v.x*ppi, yBp=230-v.xo*ppi; // piston bottom faces
+    // cylinders
+    for(const [c,w,top] of [[cS,wS,90],[cB,wB,150]]){
+      el("rect",{x:c-w/2-5,y:top,width:w+10,height:yBot-top+5,fill:"#fff",stroke:STEEL,"stroke-width":5});
+    }
+    // pipe
+    el("rect",{x:cS-5,y:yBot-5,width:cB-cS+10,height:40,fill:"#fff",stroke:STEEL,"stroke-width":5});
+    // oil
+    el("rect",{x:cS-wS/2-2.5,y:ySp,width:wS+5,height:yBot-ySp+2,fill:OIL});
+    el("rect",{x:cB-wB/2-2.5,y:yBp,width:wB+5,height:yBot-yBp+2,fill:OIL});
+    el("rect",{x:cS-2.5,y:yBot-2,width:cB-cS+5,height:34.5,fill:OIL});
+    el("rect",{x:cS-wS/2-2.5,y:yBot-6,width:wS+5,height:10,fill:OIL});el("rect",{x:cB-wB/2-2.5,y:yBot-6,width:wB+5,height:10,fill:OIL});
+    // pistons + rods
+    el("rect",{x:cS-wS/2-2,y:ySp-16,width:wS+4,height:16,fill:"#5b6270"});
+    el("rect",{x:cS-4,y:ySp-60,width:8,height:44,fill:"#5b6270"});
+    el("rect",{x:cB-wB/2-2,y:yBp-16,width:wB+4,height:16,fill:"#5b6270"});
+    el("rect",{x:cB-6,y:yBp-50,width:12,height:34,fill:"#5b6270"});
+    // load block on big piston
+    el("rect",{x:cB-55,y:yBp-86,width:110,height:36,fill:"#eef1f5",stroke:"#5b6270","stroke-width":2,rx:4});
+    txt(cB,yBp-63,"LOAD",{"text-anchor":"middle","font-weight":"bold",fill:"#5b6270"});
+    // area labels
+    txt(cS,yBot+60,`${a} in²`,{"text-anchor":"middle","font-weight":"bold"}); txt(cB,yBot+60,`${A} in²`,{"text-anchor":"middle","font-weight":"bold"});
+    txt(cS,yBot+76,"small piston",{"text-anchor":"middle",fill:"#555","font-size":12}); txt(cB,yBot+76,"big piston",{"text-anchor":"middle",fill:"#555","font-size":12});
+    // input force arrow
+    arrow(cS,ySp-120,ySp-64,RED);
+    txt(cS+wS/2+14,ySp-96,`${v.F} lb`,{fill:RED,"font-weight":"bold"}); txt(cS+wS/2+14,ySp-80,"push",{fill:RED,"font-size":12});
+    // output force arrow
+    if(!pred){ arrow(cB+wB/2+40,yBp-10,yBp-80,GRN); txt(cB+wB/2+56,yBp-44,`${n(v.Fo,1)} lb`,{fill:GRN,"font-weight":"bold"}); txt(cB+wB/2+56,yBp-28,"lift",{fill:GRN,"font-size":12}); }
+    else { arrow(cB+wB/2+40,yBp-10,yBp-80,GRN); txt(cB+wB/2+56,yBp-44,"? lb",{fill:GRN,"font-weight":"bold"}); }
+    // travel markers
+    const mS=cS-wS/2-26; el("line",{x1:mS,y1:150,x2:mS,y2:ySp,stroke:RED,"stroke-width":2,"stroke-dasharray":"4 3"});
+    el("line",{x1:mS-6,y1:150,x2:mS+6,y2:150,stroke:RED,"stroke-width":2}); el("line",{x1:mS-6,y1:ySp,x2:mS+6,y2:ySp,stroke:RED,"stroke-width":2});
+    txt(mS-8,(150+ySp)/2+4,`${n(v.x,1)} in`,{fill:RED,"text-anchor":"end","font-weight":"bold"});
+    const mB=cB-wB/2-26; el("line",{x1:mB-6,y1:230,x2:mB+6,y2:230,stroke:GRN,"stroke-width":2});
+    if(v.xo>0){ el("line",{x1:mB,y1:230,x2:mB,y2:yBp,stroke:GRN,"stroke-width":2,"stroke-dasharray":"4 3"}); el("line",{x1:mB-6,y1:yBp,x2:mB+6,y2:yBp,stroke:GRN,"stroke-width":2}); }
+    txt(mB-8,yBp+4,pred?"? in":`${n(v.xo,2)} in`,{fill:GRN,"text-anchor":"end","font-weight":"bold"});
+    // gauge on the pipe
+    const gx=(cS+cB)/2, gy=yBot+60;
+    el("line",{x1:gx,y1:yBot+35,x2:gx,y2:gy-22,stroke:STEEL,"stroke-width":6});
+    el("circle",{cx:gx,cy:gy,r:24,fill:"#fff",stroke:"#1d2633","stroke-width":2});
+    if(!pred){ const ang=(-135+270*Math.min(v.P/50,1))*Math.PI/180; el("line",{x1:gx,y1:gy,x2:gx+18*Math.sin(ang),y2:gy-18*Math.cos(ang),stroke:RED,"stroke-width":2.5}); }
+    el("circle",{cx:gx,cy:gy,r:3,fill:"#1d2633"});
+    txt(gx+32,gy+5,pred?"? psi":`${n(v.P,1)} psi`,{"font-weight":"bold"});
+    txt(16,22,"Hydraulic jack. Oil fills both cylinders and the pipe between them.",{"font-size":12,fill:"#555"});
+    txt(16,38,"Same pressure everywhere in the oil.",{"font-size":12,fill:"#555"});
+    // readout
+    const r=A/a;
+    $("psOut").innerHTML=pred?"Numbers hidden. Work it out, then check.":
+      `Pressure = ${v.F}&nbsp;lb ÷ ${a}&nbsp;in² = <b>${n(v.P,1)}&nbsp;psi</b>, the same everywhere in the oil.<br>`+
+      `Big piston force = ${n(v.P,1)}&nbsp;psi × ${A}&nbsp;in² = <b>${n(v.Fo,1)}&nbsp;lb</b> (${n(r,1)} times the push).<br>`+
+      `Big piston travel = ${n(v.x,1)}&nbsp;in ÷ ${n(r,1)} = <b>${n(v.xo,2)}&nbsp;in</b> (1/${n(r,1)} as far).<br>`+
+      `<span style="color:var(--muted)">Work in: ${v.F}&nbsp;lb × ${n(v.x,1)}&nbsp;in = ${n(v.F*v.x,1)}&nbsp;in·lb. Work out: ${n(v.Fo,1)}&nbsp;lb × ${n(v.xo,2)}&nbsp;in = ${n(v.Fo*v.xo,1)}&nbsp;in·lb. No free lunch: you trade distance for force.</span>`;
+  }
+  function newQ(){
+    const sm=[1,2][Math.floor(Math.random()*2)], bg=[5,10,20][Math.floor(Math.random()*3)];
+    setBtn("psSmall",sm); setBtn("psBig",bg); a=sm; A=bg;
+    $("psF").value=5*(1+Math.floor(Math.random()*10)); $("psX").value=0.5*(2+Math.floor(Math.random()*11));
+    const v=vals(), kind=Math.floor(Math.random()*3);
+    q=[{t:"What does the gauge read?",ans:v.P,u:"psi"},{t:"How much force does the big piston lift?",ans:v.Fo,u:"lb"},{t:"How far does the big piston rise?",ans:v.xo,u:"in"}][kind];
+    $("psQ").innerHTML=`The small piston is <b>${a}&nbsp;in²</b> and the big piston is <b>${A}&nbsp;in²</b>. You push the small piston with <b>${v.F}&nbsp;lb</b> and move it <b>${n(v.x,1)}&nbsp;in</b>. ${q.t}`;
+    $("psUnit").textContent=q.u; $("psIn").value=""; $("psFb").textContent=""; $("psFb").className="fb"; draw();
+  }
+  function setBtn(id,val){document.querySelectorAll(`#${id} .btn`).forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.a===val)));}
+  function showCount(){ $("psCount").textContent=psRight?`Right so far: ${psRight}`:""; }
+  $("psSmall").addEventListener("click",e=>{const b=e.target.closest(".btn"); if(!b) return; a=+b.dataset.a; setBtn("psSmall",a); if(pred) q=null, $("psQ").textContent="Settings changed. Press New problem."; draw();});
+  $("psBig").addEventListener("click",e=>{const b=e.target.closest(".btn"); if(!b) return; A=+b.dataset.a; setBtn("psBig",A); if(pred) q=null, $("psQ").textContent="Settings changed. Press New problem."; draw();});
+  ["psF","psX"].forEach(id=>$(id).addEventListener("input",()=>{ if(pred&&q){q=null;$("psQ").textContent="Settings changed. Press New problem.";} draw();}));
+  $("psPred").addEventListener("change",e=>{pred=e.target.checked; $("psQuiz").style.display=pred?"grid":"none"; if(pred) newQ(); else draw();});
+  $("psNew").addEventListener("click",newQ);
+  const check=()=>{ if(!q) return; const g=parseFloat($("psIn").value.replace(/,/g,"")); const fb=$("psFb");
+    if(isNaN(g)){fb.textContent="Enter a number."; fb.className="fb"; return;}
+    if(Math.abs(g-q.ans)<=Math.max(0.01*Math.abs(q.ans),0.005)){ fb.textContent=`Right: ${n(q.ans,2)} ${q.u}.`; fb.className="fb ok"; psRight++; store.set("psRight",psRight); showCount(); pred=false; draw(); pred=true; }
+    else { fb.textContent="Not quite. Pressure = push ÷ small area; force = pressure × big area; travel = small travel × small area ÷ big area."; fb.className="fb no"; } };
+  $("psCheck").addEventListener("click",check); $("psIn").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+  showCount(); draw();
+})();
+
+/* ===== 6b MERCOID SIM ===== */
+(function(){
+  const svg=document.getElementById("mcSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg", $=id=>document.getElementById(id);
+  const el=(t,at,par=svg)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e;};
+  const txt=(x,y,s,at={},par=svg)=>{const e=el("text",Object.assign({x,y,"font-size":13,"font-family":"Arial, sans-serif",fill:"#1d2633"},at),par);e.textContent=s;return e;};
+  const CX=220, CY=150, R=88, L=124, H=26, PIV=[220,138];
+  let P=+$("mcP").value, end="L", mu=1, playing=false, t0=0, last=null, closedAt=null, openedAt=null, wasClosed=null, raf=0;
+  const theta=()=>10-20*P/100;                       // bulb tilt, degrees; + = right end down
+  function target(th){ return th>1?1:th<-1?-1:null; } // mercury snaps past ±1°, holds in between
+  const closed=()=>end==="L"?mu<-0.85:mu>0.85;
+  function tubePts(){ const sweep=232-20*P/100, a0=100, pts=[];
+    for(let i=0;i<=40;i++){const t=i/40, a=(a0+sweep*t)*Math.PI/180, r=R+12*(P/100)*t; pts.push([CX+r*Math.cos(a),CY+r*Math.sin(a)]);} return pts; }
+  function draw(){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const th=theta(), on=closed();
+    // case with glass cover
+    el("circle",{cx:CX,cy:CY,r:128,fill:"#f4f6f9",stroke:"#5b6270","stroke-width":6});
+    el("circle",{cx:CX,cy:CY,r:122,fill:"#dff0fb","fill-opacity":.35,stroke:"#9fc3dc","stroke-width":1.5});
+    el("path",{d:`M${CX-80},${CY-82} A115,115 0 0 1 ${CX+20},${CY-112}`,fill:"none",stroke:"#fff","stroke-width":5,"stroke-linecap":"round",opacity:.8});
+    txt(CX+96,CY-112,"glass cover",{"font-size":11,fill:"#6b7686"});
+    // socket and pressure in
+    el("rect",{x:CX-14,y:CY+96,width:28,height:52,fill:"#8a94a3"});
+    el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY+162,stroke:"#c0392b","stroke-width":6});
+    el("path",{d:`M${CX-11},${CY+164} L${CX+11},${CY+164} L${CX},${CY+150} Z`,fill:"#c0392b"});
+    txt(CX+20,CY+182,"PRESSURE IN",{fill:"#c0392b","font-weight":"bold","font-size":12});
+    // Bourdon tube
+    const pts=tubePts(), d="M"+pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" L");
+    el("path",{d:`M${CX},${CY+98} L${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`,stroke:"#b07a2a","stroke-width":9,fill:"none"});
+    el("path",{d,stroke:"#b07a2a","stroke-width":9,fill:"none","stroke-linecap":"round"});
+    el("path",{d,stroke:"#e0b05c","stroke-width":4,fill:"none","stroke-linecap":"round"});
+    const tip=pts[pts.length-1];
+    txt(CX-136,CY+50,"Bourdon",{"font-size":11,fill:"#8a5a12","text-anchor":"end"}); txt(CX-136,CY+63,"tube",{"font-size":11,fill:"#8a5a12","text-anchor":"end"});
+    // bulb carrier: link from tube tip to bulb clamp
+    const rad=th*Math.PI/180, clamp=[PIV[0]+44*Math.cos(rad), PIV[1]+44*Math.sin(rad)];
+    el("line",{x1:tip[0],y1:tip[1],x2:clamp[0],y2:clamp[1],stroke:"#5b6270","stroke-width":3});
+    el("circle",{cx:tip[0],cy:tip[1],r:4,fill:"#5b6270"}); el("circle",{cx:PIV[0],cy:PIV[1],r:4,fill:"#5b6270"});
+    // bulb (local coords)
+    const g=el("g",{transform:`translate(${PIV[0]},${PIV[1]}) rotate(${th.toFixed(2)})`});
+    el("rect",{x:-L/2,y:-H/2,width:L,height:H,rx:H/2,fill:"#eef7fd",stroke:"#7a9bb3","stroke-width":2},g);
+    el("rect",{x:44-4,y:-H/2-5,width:8,height:H+10,fill:"#5b6270",rx:2},g); // clamp
+    const ex=end==="L"?-1:1, eX=ex*(L/2);
+    for(const yy of [-5,5]) el("line",{x1:eX+ex*10,y1:yy,x2:eX-ex*16,y2:yy,stroke:"#444","stroke-width":2.5},g);
+    const mx=mu*(L/2-17);
+    el("ellipse",{cx:mx,cy:3,rx:17,ry:9,fill:"#b8bec7",stroke:"#6b7380","stroke-width":1.5},g);
+    el("ellipse",{cx:mx-5,cy:0,rx:6,ry:2.5,fill:"#fff",opacity:.8},g);
+    // leads to terminals and lamp
+    const eWorld=[PIV[0]+(eX+ex*10)*Math.cos(rad), PIV[1]+(eX+ex*10)*Math.sin(rad)];
+    const T1=[420,100], T2=[420,130];
+    el("path",{d:`M${eWorld[0]},${eWorld[1]} C${eWorld[0]+ex*30},${eWorld[1]-50} 330,50 ${T1[0]},${T1[1]}`,stroke:"#2b2b2b","stroke-width":2,fill:"none"});
+    el("path",{d:`M${eWorld[0]},${eWorld[1]+4} C${eWorld[0]+ex*30},${eWorld[1]-30} 340,80 ${T2[0]},${T2[1]}`,stroke:"#2b2b2b","stroke-width":2,fill:"none"});
+    el("rect",{x:412,y:88,width:22,height:54,fill:"#e9ecf1",stroke:"#5b6270"});
+    for(const T of [T1,T2]) el("circle",{cx:T[0]+3,cy:T[1],r:4,fill:"#5b6270"});
+    el("path",{d:`M434,100 L540,100 L540,115`,stroke:"#2b2b2b","stroke-width":2,fill:"none"});
+    el("path",{d:`M434,130 L480,130 L480,210 L540,210 L540,159`,stroke:"#2b2b2b","stroke-width":2,fill:"none"});
+    txt(486,194,"120 VAC",{"font-size":11,fill:"#555"});
+    if(on) el("circle",{cx:540,cy:137,r:34,fill:"#ffe066",opacity:.45});
+    el("circle",{cx:540,cy:137,r:22,fill:on?"#ffd43b":"#f1f3f5",stroke:"#5b6270","stroke-width":2});
+    el("path",{d:"M528,145 Q534,125 540,140 Q546,125 552,145",fill:"none",stroke:on?"#a15c00":"#8a94a3","stroke-width":2});
+    txt(540,178,"signal light",{"text-anchor":"middle","font-size":11,fill:"#555"});
+    // readouts
+    txt(16,24,`${P} psi`,{"font-size":20,"font-weight":"bold"});
+    txt(470,270,on?"CONTACTS CLOSED":"CONTACTS OPEN",{"text-anchor":"middle","font-weight":"bold",fill:on?"#2e7d32":"#6b7686"});
+    txt(470,290,end==="L"?"Electrodes at the left end":"Electrodes at the right end",{"text-anchor":"middle","font-size":11,fill:"#6b7686"});
+  }
+  function report(){
+    const on=closed();
+    if(wasClosed!==null && on!==wasClosed){ if(on) closedAt=P; else openedAt=P; }
+    wasClosed=on;
+    let s=`Pressure is <b>${P}&nbsp;psi</b>; the contacts are <b>${on?"closed":"open"}</b>.`;
+    if(closedAt!==null||openedAt!==null) s+=` Last closed at <b>${closedAt??"—"}${closedAt!==null?"&nbsp;psi":""}</b>, last opened at <b>${openedAt??"—"}${openedAt!==null?"&nbsp;psi":""}</b>.`;
+    if(closedAt!==null&&openedAt!==null&&closedAt!==openedAt) s+=` The gap of about ${Math.abs(closedAt-openedAt)}&nbsp;psi is the switch's <b>deadband</b>: the mercury has to tip past level before it rolls, so it won't chatter on and off right at the setpoint.`;
+    $("mcOut").innerHTML=s;
+  }
+  function frame(ts){
+    raf=0; const dt=last===null?16:Math.min(ts-last,50); last=ts;
+    if(playing){ const el_=(ts-t0)/1000, per=14; if(el_>=per){ playing=false; P=0; $("mcPlay").textContent="▶ Play"; }
+      else { const f=el_/per; P=Math.round(100*(f<.5?f*2:2-f*2)); } $("mcP").value=P; }
+    const tg=target(theta()); if(tg!==null && mu!==tg){ const step=dt/110; mu=tg>mu?Math.min(tg,mu+step):Math.max(tg,mu-step); }
+    draw(); report();
+    if(playing || (tg!==null && mu!==tg)) raf=requestAnimationFrame(frame); else last=null;
+  }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(frame); };
+  $("mcP").addEventListener("input",e=>{ P=+e.target.value; if(playing){playing=false;$("mcPlay").textContent="▶ Play";} kick(); });
+  $("mcPlay").addEventListener("click",()=>{ playing=!playing; $("mcPlay").textContent=playing?"⏸ Stop":"▶ Play"; if(playing){ t0=performance.now(); P=0; } kick(); });
+  $("mcEnd").addEventListener("click",e=>{ const b=e.target.closest(".btn"); if(!b) return; end=b.dataset.e;
+    document.querySelectorAll("#mcEnd .btn").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); closedAt=openedAt=null; wasClosed=null; kick(); });
+  mu=target(theta())??1; draw(); report();
+})();
+
+/* ===== 3b MANOMETER SIM ===== */
+(function(){
+  const svg=document.getElementById("msSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  let style="u", fluid="water", readMode=false, target=null, msRight=store.get("msRight",0);
+  const SG={water:1,hg:13.6}, COL={water:"#7fb7e6",hg:"#a7adb6"}, EDGE={water:"#2e75b6",hg:"#5b6270"};
+  const maxPsi=()=>style==="i"?0.25:(fluid==="hg"?10:1.0);          // slider range
+  const P=()=>+document.getElementById("msP").value/1000*maxPsi();   // psi
+  const inW=p=>p*27.7, inHg=p=>p*2.036;
+  const el=(t,a,parent=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e;};
+  const txt=(x,y,s,a={})=>{const e=el("text",Object.assign({x,y,"font-size":13,"font-family":"Arial, sans-serif",fill:"#1d2633"},a));e.textContent=s;return e;};
+  const PCOL="#c0392b", VCOL="#2e75b6";
+  function pIn(cx,yTop){ // big arrow pushing down into a leg
+    el("rect",{x:cx-7,y:yTop-34,width:14,height:20,fill:PCOL});
+    el("path",{d:`M${cx-16},${yTop-15} L${cx+16},${yTop-15} L${cx},${yTop+2} Z`,fill:PCOL});
+    const t=txt(cx,yTop-42,"PRESSURE IN",{"text-anchor":"middle","font-weight":"bold",fill:PCOL,"font-size":14}); return t;}
+  function vent(cx,yTop,label="VENT (open to air)"){ // open end with air arrows out
+    [-8,8].forEach(dx=>{el("path",{d:`M${cx+dx},${yTop-4} L${cx+dx},${yTop-22}`,stroke:VCOL,"stroke-width":2.5});
+      el("path",{d:`M${cx+dx-5},${yTop-17} L${cx+dx},${yTop-25} L${cx+dx+5},${yTop-17}`,fill:"none",stroke:VCOL,"stroke-width":2.5});});
+    txt(cx,yTop-42,label,{"text-anchor":"middle","font-weight":"bold",fill:VCOL,"font-size":14});}
+  function meniscus(x,w,y,f){ // curved top surface; returns path d for the liquid top edge
+    const dip=f==="water"?4:-4; return `M${x},${y-dip/2} Q${x+w/2},${y+dip*1.2} ${x+w},${y-dip/2}`;}
+  function column(x,w,yTop,yBot,f){ // liquid in a vertical tube with meniscus
+    const dip=f==="water"?4:-4;
+    el("path",{d:`M${x},${yTop-dip/2} Q${x+w/2},${yTop+dip*1.2} ${x+w},${yTop-dip/2} L${x+w},${yBot} L${x},${yBot} Z`,fill:COL[f],stroke:"none"});
+    el("path",{d:meniscus(x,w,yTop,f),fill:"none",stroke:EDGE[f],"stroke-width":1.5});
+    return yTop+(f==="water"?dip*0.6:dip*0.6); // reading line at center of the curve
+  }
+  function draw(){
+    svg.innerHTML=""; const p=P(), f=style==="i"?"water":fluid, d=inW(p)/SG[f]; // column difference, inches of fill liquid
+    const hide=readMode&&target!==null; const show=v=>hide?"":v;
+    if(style==="u"){
+      const px=9, y0=205, xL=230, xR=370, w=26;
+      // scale
+      el("rect",{x:276,y:y0-15*px-6,width:64,height:30*px+12,fill:"#f7f3e3",stroke:"#c9b98a"});
+      for(let i=-15;i<=15;i++){const y=y0-i*px; el("line",{x1:276,y1:y,x2:276+(i%5===0?14:8),y2:y,stroke:"#555"}); el("line",{x1:340,y1:y,x2:340-(i%5===0?14:8),y2:y,stroke:"#555"}); if(i%5===0) txt(300,y+4,String(Math.abs(i)),{"font-size":12,"text-anchor":"middle"});}
+      // tubes
+      [xL,xR].forEach(x=>{el("rect",{x,y:62,width:w,height:298,fill:"#fff",stroke:"#8a94a3","stroke-width":2});});
+      el("path",{d:`M${xL},360 Q${xL} 385 ${xL+40} 385 L${xR-14} 385 Q${xR+w} 385 ${xR+w} 360`,fill:"none",stroke:"#8a94a3","stroke-width":2});
+      el("path",{d:`M${xL+w},360 Q${xL+w} 372 ${xL+40} 372 L${xR-14} 372 Q${xR} 372 ${xR} 360`,fill:"none",stroke:"#8a94a3","stroke-width":2});
+      const half=Math.min(d/2,15), yl=y0+half*px, yr=y0-half*px;
+      el("path",{d:`M${xL+2},360 Q${xL+2} 383 ${xL+40} 383 L${xR-14} 383 Q${xR+w-2} 383 ${xR+w-2} 360 L${xR},360 Q${xR} 374 ${xR-14} 374 L${xL+40} 374 Q${xL+w} 374 ${xL+w} 360 Z`,fill:COL[f]});
+      const rl=column(xL+2,w-4,yl,361,f), rr=column(xR+2,w-4,yr,361,f);
+      if(!hide){ el("line",{x1:xL-30,y1:rl,x2:xR+w+30,y2:rl,stroke:"#c0392b","stroke-dasharray":"4 3"}); el("line",{x1:xL-30,y1:rr,x2:xR+w+30,y2:rr,stroke:"#c0392b","stroke-dasharray":"4 3"});
+        el("line",{x1:xR+w+38,y1:rr,x2:xR+w+38,y2:rl,stroke:"#c0392b","stroke-width":2}); txt(xR+w+46,(rl+rr)/2+4,`${fmt(d,2)} in`,{fill:"#c0392b","font-weight":"bold"}); }
+      pIn(xL+w/2,62); vent(xR+w/2,62);
+      txt(470,70,"Scale reads inches",{"font-size":12,fill:"#555"});txt(470,86,"above and below zero.",{"font-size":12,fill:"#555"});txt(470,102,"Add both legs.",{"font-size":12,fill:"#555","font-weight":"bold"});
+    } else if(style==="w"){
+      const px=9, y0=330, xw=150, ww=120, xt=380, w=22, ratio=0.04;
+      el("rect",{x:xt+34,y:y0-28*px-8,width:52,height:28*px+18,fill:"#f7f3e3",stroke:"#c9b98a"});
+      for(let i=0;i<=28;i++){const y=y0-i*px; el("line",{x1:xt+34,y1:y,x2:xt+34+(i%5===0?22:12),y2:y,stroke:"#555"}); if(i%5===0) txt(xt+70,y+4,String(i),{"font-size":12});}
+      el("rect",{x:xw,y:200,width:ww,height:170,fill:"#fff",stroke:"#8a94a3","stroke-width":2});
+      el("rect",{x:xt,y:60,width:w,height:310,fill:"#fff",stroke:"#8a94a3","stroke-width":2});
+      el("rect",{x:xw+ww,y:352,width:xt-(xw+ww),height:18,fill:"#fff",stroke:"#8a94a3","stroke-width":2});
+      const dw=Math.min(d,28), yw=y0+dw*ratio*px, yt=y0-dw*px;
+      el("rect",{x:xw+ww-1,y:354,width:xt-(xw+ww)+3,height:14,fill:COL[f]});
+      column(xw+2,ww-4,yw,368,f); const rt=column(xt+2,w-4,yt,368,f);
+      if(!hide){ el("line",{x1:xt-12,y1:rt,x2:xt+34,y2:rt,stroke:"#c0392b","stroke-dasharray":"4 3"}); txt(xt-14,rt-6,`${fmt(d,2)} in`,{fill:"#c0392b","font-weight":"bold","text-anchor":"end"}); }
+      pIn(xw+ww/2,200); txt(xw+ww/2,232,"wide well",{"text-anchor":"middle",fill:"#555"}); vent(xt+w/2,60,"VENT");
+      txt(16,18,"The well is so wide its level barely drops.",{"font-size":12,fill:"#555"});txt(16,34,"The scale is set so you read the tube directly.",{"font-size":12,fill:"#555"});
+    } else {
+      // Dwyer-style inclined-vertical: slope for 0-2 inH2O, then straight up
+      const th=15*Math.PI/180, px=40, x0=200, y0=300, vpx=30, HB=2, HMAX=7;
+      const ex=Math.cos(th), ey=Math.sin(th);
+      const pt=s=>[x0+s*px*ex, y0-s*px*ey];
+      const sB=HB/Math.sin(th), [xB,yB]=pt(sB);
+      const yAt=h=>yB-(h-HB)*vpx;
+      const yTopT=yAt(HMAX)-14;
+      el("rect",{x:80,y:230,width:110,height:110,fill:"#fff",stroke:"#8a94a3","stroke-width":2});
+      const path=`M${x0},${y0} L${xB},${yB} L${xB},${yTopT}`;
+      el("path",{d:path,fill:"none",stroke:"#8a94a3","stroke-width":20,"stroke-linejoin":"round"});
+      el("path",{d:path,fill:"none",stroke:"#fff","stroke-width":16,"stroke-linejoin":"round"});
+      el("rect",{x:188,y:y0-8,width:14,height:30,fill:"#fff"});
+      el("rect",{x:82,y:y0-2,width:106,height:39,fill:COL.water}); el("rect",{x:188,y:y0-8,width:14,height:16,fill:COL.water});
+      const h=Math.min(d,HMAX-0.05); let rx,ry,vert=false;
+      if(h<=HB){ const [xs,ys]=pt(h/Math.sin(th)); el("line",{x1:x0,y1:y0,x2:xs,y2:ys,stroke:COL.water,"stroke-width":16}); rx=xs; ry=ys;
+        el("line",{x1:xs-8*ey,y1:ys-8*ex,x2:xs+8*ey,y2:ys+8*ex,stroke:EDGE.water,"stroke-width":2}); }
+      else { el("path",{d:`M${x0},${y0} L${xB},${yB}`,stroke:COL.water,"stroke-width":16,"stroke-linejoin":"round",fill:"none"});
+        el("rect",{x:xB-8,y:yB-6,width:16,height:14,fill:COL.water}); ry=column(xB-8,16,yAt(h),yB+2,"water"); rx=xB; vert=true; }
+      for(let k=0;k<=HB*20;k++){const hh=k/20;const [tx,ty]=pt(hh/Math.sin(th)); const big=k%10===0, mid=k%2===0;
+        el("line",{x1:tx+12*ey,y1:ty+12*ex,x2:tx+(big?30:mid?24:18)*ey,y2:ty+(big?30:mid?24:18)*ex,stroke:"#555"});
+        if(big) txt(tx+38*ey,ty+44*ex,String(hh),{"font-size":12,"text-anchor":"middle"});}
+      el("rect",{x:xB+16,y:yAt(HMAX)-6,width:46,height:(HMAX-HB)*vpx+12,fill:"#f7f3e3",stroke:"#c9b98a"});
+      for(let k=HB*5;k<=HMAX*5;k++){const hh=k/5,y=yAt(hh); const big=k%5===0; el("line",{x1:xB+16,y1:y,x2:xB+16+(big?16:9),y2:y,stroke:"#555"}); if(big) txt(xB+38,y+4,String(hh),{"font-size":12});}
+      if(!hide){ txt(vert?rx-16:rx,vert?ry+4:ry-20,`${fmt(d,2)} inH₂O`,{fill:"#c0392b","font-weight":"bold","text-anchor":vert?"end":"middle"}); }
+      pIn(135,230); txt(135,262,"well",{"text-anchor":"middle",fill:"#555"}); vent(xB,yTopT);
+      txt(16,374,"Dwyer-style inclined-vertical manometer. Up to 2 inH₂O the tube slopes at 15°,",{"font-size":12,fill:"#555"});
+      txt(16,390,"so small readings spread out. Above 2 inH₂O it turns straight up.",{"font-size":12,fill:"#555"});
+    }
+    const p2=P();
+    document.getElementById("msOut").innerHTML=hide?"Numbers hidden. Read the manometer, then enter your reading below.":
+      `Applied pressure: <b>${fmt(p2,3)} psi</b> = ${fmt(inW(p2),2)} inH₂O = ${fmt(inHg(p2),3)} inHg. ${style==="i"?"Water fill.":`Column difference: <b>${fmt(d,2)} in of ${f==="water"?"water":"mercury"}</b>.`}`;
+  }
+  function setLabel(){document.getElementById("msPLabel").textContent=style==="i"?"Applied pressure (0 to 0.25 psi, about 7 inH₂O)":fluid==="hg"?"Applied pressure (0 to 10 psi: mercury handles higher pressures)":"Applied pressure (0 to 1 psi)";}
+  function setStyle(s){style=s; document.querySelectorAll("#msStyle .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));
+    document.querySelectorAll("#msFluid .btn").forEach(b=>b.disabled=s==="i");
+    document.getElementById("msFluidNote").textContent=s==="i"?"Inclined manometers use water (or a light oil): they're for very low pressures.":"";
+    setLabel();
+    if(readMode) newTarget(); draw();}
+  document.querySelectorAll("#msStyle .btn").forEach(b=>b.addEventListener("click",()=>setStyle(b.dataset.s)));
+  document.querySelectorAll("#msFluid .btn").forEach(b=>b.addEventListener("click",()=>{fluid=b.dataset.f;document.querySelectorAll("#msFluid .btn").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===fluid));setLabel();if(readMode)newTarget();draw();}));
+  document.getElementById("msP").addEventListener("input",()=>{ if(readMode){readMode=false;document.getElementById("msRead").checked=false;target=null;document.getElementById("msQuiz").style.display="none";} draw();});
+  const unitOf=()=>style==="i"?"inH₂O":(fluid==="water"?"inH₂O":"inHg");
+  function newTarget(){
+    const f=style==="i"?"water":fluid;
+    let val; if(style==="i") val=Math.random()<0.5?Math.round((0.15+Math.random()*1.8)*20)/20:Math.round((2.4+Math.random()*4.2)*5)/5;     // 0.1 inH2O steps
+    else if(f==="water") val=Math.round(4+Math.random()*22);                 // whole inches
+    else val=Math.round(3+Math.random()*16);                                  // whole inHg
+        const psiV=f==="water"?val/27.7:val/2.036;
+    target={val}; document.getElementById("msP").value=Math.round(psiV/maxPsi()*1000);
+    document.getElementById("msQ").textContent=style==="u"?"Read the U-tube: what is the total height difference between the two legs?":style==="w"?"Read the well manometer: what does the tube show?":"Read the inclined-vertical manometer. Use the sloped scale below 2 inH₂O, the vertical scale above it.";
+    document.getElementById("msUnit").textContent=unitOf(); document.getElementById("msIn").value=""; document.getElementById("msFb").textContent=""; document.getElementById("msFb").className="fb";
+    draw();}
+  function cnt(){document.getElementById("msCount").textContent=`Readings right so far: ${msRight}.`;}
+  document.getElementById("msRead").addEventListener("change",e=>{readMode=e.target.checked; document.getElementById("msQuiz").style.display=readMode?"grid":"none"; if(readMode) newTarget(); else {target=null; draw();}});
+  document.getElementById("msNew").addEventListener("click",newTarget);
+  function check(){ if(!target) return; const v=parseFloat(document.getElementById("msIn").value.replace(/,/g,"")); const fb=document.getElementById("msFb");
+    if(isNaN(v)){fb.className="fb no";fb.textContent="Type a number first.";return;}
+    const tol=style==="i"?(target.val<=2?0.03:0.11):0.6;
+    if(Math.abs(v-target.val)<=tol){fb.className="fb ok";fb.textContent=`Right: ${target.val} ${unitOf()}.`; msRight++; store.set("msRight",msRight); cnt();
+      readMode=false; document.getElementById("msRead").checked=true; target=null; draw(); readMode=true; target={val:NaN,done:true}; }
+    else{ const half=style==="u"&&Math.abs(v-target.val/2)<=tol; fb.className="fb no";
+      fb.textContent=half?"That's one leg. A U-tube reading is the difference between both legs: add the drop on one side to the rise on the other.":"Not quite. Read at the center of the curved surface, at eye level, and try again."; }}
+  document.getElementById("msCheck").addEventListener("click",check);
+  document.getElementById("msIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check();}});
+  setStyle("u"); cnt();
+})();
+
+/* ===== 4 SCALES ===== */
+let scaleSortDone=false, scalePracDone=store.get("scalePracDone",false);
+function scaleMark(){ if(scaleSortDone&&scalePracDone) markDone("scales"); }
+const ss=makeSort("sortScale",{key:"scale",title:"Sort it: which scale is this?",
+  intro:"Sort each reading or job into the scale it uses. This and the Convert tab both finish the station.",
+  zones:[{k:"g",t:"Gauge",v:"psig"},{k:"v",t:"Vacuum",v:"inHg vac"},{k:"a",t:"Absolute",v:"psia"},{k:"d",t:"Differential",v:"psid"}],
+  rounds:[{cards:[
+    {id:"s1",t:"A tire gauge reads 32 psi",z:["g"],w:"Tire gauges read from the air around them: 32 psig."},
+    {id:"s2",t:"An open pressure gauge reads 0 psi",z:["g"],w:"A standard gauge reads 0 psig in open air."},
+    {id:"s3",t:"The relief valve on a tank is set to 150 psi",z:["g"],w:"Relief settings are gauge: they protect against inside minus outside."},
+    {id:"s4",t:"A pump suction gauge reads 10 inHg below zero",z:["v"],w:"Counting down from atmosphere in inHg: 10 inHg vacuum."},
+    {id:"s5",t:"A barometer reads 29.92 inHg",z:["a"],w:"A barometer measures the air's total pressure from a perfect vacuum, so it's absolute."},
+    {id:"s6",t:"Finding the boiling point of water in a steam table",z:["a"],w:"Steam tables use total pressure, so psia."},
+    {id:"s7",t:"A gauge across a filter reads 8 psi and rising",z:["d"],w:"The difference between inlet and outlet: 8 psid, climbing as the filter plugs."},
+    {id:"s8",t:"Comparing pressure before and after a strainer with one dial",z:["d"],w:"One gauge reading the difference between two ports is differential."}
+  ]}],
+  onDone:()=>{scaleSortDone=true;scaleMark();}});
+if(ss&&ss.isDone()) scaleSortDone=true;
+makePractice("pracScale",{key:"scl",need:3,title:"Convert between scales",
+  intro:"Use sea-level air: 14.7 psi and 29.92 inHg. Answers within 1 % count. Get 3 right. This and the Sort it tab both finish the station.",
+  ref:"psia = psig + 14.7\ninHg absolute = 29.92 inHg − inHg vacuum\npsia = inHg absolute ÷ 2.036",
+  gens:[
+    {label:"psig → psia",make(){const g=pick([0,5,10,25,50,75,100,150]);const a=g+14.7;return{q:`A gauge reads <b>${g} psig</b>. What is the absolute pressure?`,ans:a,unit:"psia",dp:1,work:`${g} psig + 14.7 = ${fmt(a,1)} psia`};}},
+    {label:"psia → psig",make(){const p=pick([20,30,45,65,115]);const a=p-14.7;return{q:`An absolute gauge reads <b>${p} psia</b>. What would a standard gauge read?`,ans:a,unit:"psig",dp:1,work:`${p} psia − 14.7 = ${fmt(a,1)} psig`};}},
+    {label:"Vacuum → inHg abs",make(){const v=pick([5,10,15,20,25,28]);const a=29.92-v;return{q:`A vacuum gauge reads <b>${v} inHg vacuum</b>. What is that in inHg absolute?`,ans:a,unit:"inHg abs",dp:2,work:`29.92 inHg − ${v} inHg = ${fmt(a,2)} inHg abs`};}},
+    {label:"Vacuum → psia",make(){const v=pick([5,10,15,20,25]);const ab=29.92-v,a=ab/2.036;return{q:`A vacuum gauge reads <b>${v} inHg vacuum</b>. What is the absolute pressure in psia?`,ans:a,unit:"psia",dp:2,tol:.015,work:`29.92 inHg − ${v} inHg = ${fmt(ab,2)} inHg abs\n${fmt(ab,2)} inHg ÷ 2.036 inHg/psi = ${fmt(a,2)} psia`};}}
+  ],onDone:()=>{scalePracDone=true;store.set("scalePracDone",true);scaleMark();}});
+scaleMark();
+
+/* ===== 5 GAUGE ===== */
+let elemDone=false, accDone=false;
+function gaugeMark(){ if(elemDone&&accDone) markDone("gauge"); }
+const es=makeSort("sortElem",{key:"elem",title:"You try it: which element?",
+  intro:"Sort each description to the pressure element it describes.",
+  zones:[{k:"b",t:"Bourdon tube"},{k:"d",t:"Diaphragm"},{k:"w",t:"Bellows"},{k:"c",t:"Capsule"}],
+  rounds:[{cards:[
+    {id:"m1",t:"C-shaped tube that tries to straighten under pressure",z:["b"],w:"That's the Bourdon tube, in most dial gauges."},
+    {id:"m2",t:"Spiral or helical coils for more tip travel",z:["b"],w:"Spiral and helical forms are Bourdon tubes with more coils."},
+    {id:"m3",t:"The element in most dial gauges",z:["b"],w:"Most dial gauges still use a Bourdon tube."},
+    {id:"m4",t:"Thin flexible disk that keeps a slurry out of the gauge",z:["d"],w:"A diaphragm separates the process from the movement."},
+    {id:"m5",t:"Low-range gauge on a corrosive line",z:["d"],w:"Diaphragms suit low pressures and corrosive fluids."},
+    {id:"m6",t:"Pleated metal accordion with a range spring",z:["w"],w:"That's a bellows: the pleats give it travel, the spring sets the range."},
+    {id:"m7",t:"Two diaphragms joined at their edges, for dry gas only",z:["c"],w:"A capsule: twice the travel of one diaphragm, for very low gas pressures."},
+    {id:"m8",t:"Sealed, evacuated element in an aneroid barometer",z:["c"],w:"Vidie's 1844 aneroid is an evacuated capsule."}
+  ]}],
+  onDone:()=>{elemDone=true;gaugeMark();}});
+if(es&&es.isDone()) elemDone=true;
+makeChoice("accCheck",{key:"acc",items:[
+  {t:"A Grade A gauge, 0–100 psi, reads <b>50 psi</b>. How far off could it be?",o:["±0.5 psi","±1 psi","±2 psi"],a:1,w:"50 psi is in the middle half (25–75 psi), where Grade A allows ±1 % of span: ±1 psi."},
+  {t:"The same Grade A gauge reads <b>90 psi</b>. How far off could it be?",o:["±1 psi","±2 psi","±5 psi"],a:1,w:"90 psi is in the top quarter, where Grade A allows ±2 % of span: ±2 psi."},
+  {t:"A Grade 1A gauge, 0–300 psi. How far off could it be anywhere on the dial?",o:["±1 psi","±3 psi","±6 psi"],a:1,w:"Grade 1A allows ±1 % of span everywhere: 1 % of 300 psi = ±3 psi."},
+  {t:"You need to check a Grade A process gauge. Which reference makes sense?",o:["Another Grade A gauge","A Grade B gauge","A Grade 3A test gauge"],a:2,w:"The reference should be a better grade than the gauge under test. 3A is ±0.25 % of span."}],
+  onDone:()=>{accDone=true;gaugeMark();}});
+gaugeMark();
+
+/* ===== 6 SWITCH ===== */
+makeChoice("swCheck",{key:"sw",items:[
+  {t:"An <b>NO</b> switch trips at 50 psi rising. The pressure is <b>20 psi</b>.",o:["Open","Closed"],a:0,w:"Below the trip point, the switch is at rest: an NO contact is open."},
+  {t:"An <b>NO</b> switch trips at 50 psi rising. The pressure is <b>80 psi</b>.",o:["Open","Closed"],a:1,w:"Past the trip point, the switch has actuated: the NO contact closes."},
+  {t:"An <b>NC</b> switch trips at 30 psi rising. The pressure is <b>10 psi</b>.",o:["Open","Closed"],a:1,w:"At rest, an NC contact is closed."},
+  {t:"An <b>NC</b> switch trips at 30 psi rising. The pressure is <b>60 psi</b>.",o:["Open","Closed"],a:0,w:"Past the trip point, the NC contact opens."},
+  {t:"A low-pressure switch, wired <b>NO</b>, trips at 20 psi rising. The pump is running normally at <b>60 psi</b>.",o:["Open","Closed"],a:1,w:"The switch is actuated the whole time the pump runs, so the NO contact is closed. \"Normal\" on the drawing is not normal operation."},
+  {t:"An <b>NO</b> switch trips at 67 psi rising and resets at 63 psi falling. Pressure rose to 70 psi, then fell to <b>65 psi</b>.",o:["Open","Closed"],a:1,w:"It tripped at 67 psi and won't reset until 63 psi. At 65 psi it's still inside the deadband, still tripped: closed."}],
+  onDone:()=>markDone("switch")});
+
+/* ===== 7 TERMS ===== */
+makeMatch("matchTerms",{key:"terms",
+  items:[["Absolute pressure","psia","Pressure measured from a perfect vacuum"],["Atmospheric pressure","","The pressure exerted by the weight of the air; about 14.7 psia at sea level"],["Barometer","","An instrument that measures atmospheric pressure"],["Gauge pressure","psig","Pressure measured from atmospheric pressure"],
+         ["Vacuum","","Any pressure below atmospheric pressure"],["Differential pressure","psid","The difference between two pressures"],["Head","","The height of liquid above a measuring point"],["Manometer","","An instrument that measures pressure by the height difference of a liquid column"],
+         ["Incompressible","","Barely changes volume when squeezed"],["Pascal's principle","","Pressure applied to a confined fluid is felt equally everywhere in it"],["Pascal","Pa","The SI unit of pressure: 1 newton per square meter"],["Tap","","The point where an instrument or gauge line connects to the process"],
+         ["Bourdon tube","","A curved, flattened metal tube that straightens under pressure"],["Diaphragm","","A thin, flexible disk that bows under pressure"],["Bellows","","A pleated metal element that stretches under pressure"],["Capsule","","Two diaphragms joined at their edges; used for very low pressures"],
+         ["Compound gauge","","A gauge that reads both vacuum and pressure on one dial"],["Movement","","The link, sector, and pinion that turn element motion into pointer motion"],["Wetted parts","","The parts of an instrument that touch the process fluid"],["Hydrotest","","A pressure test using water instead of gas, because water stores little energy"],
+         ["Normal status","","A switch's condition at rest, with minimum pressure applied"],["Trip point","","The pressure at which a switch changes state"],["Deadband","","The pressure change needed to reset a switch after it trips"],["Parallax","","A reading error from viewing a pointer at an angle"],
+         ["Meniscus","","The curved surface of a liquid in a tube"],["Inclined manometer","","A manometer with a tilted tube that spreads a small height along a longer scale"],["Viscosity","","A fluid's resistance to flow"],["Span","","The full range of a gauge's dial, from lowest to highest reading"],
+         ["Accuracy grade","","An ASME rating of how much error a gauge may have, as a percent of span"],["Mercury switch","","A switch that closes when a bead of mercury rolls onto two contacts"],["Snap-action switch","","A switch whose over-center spring flips its contacts open or closed in an instant"],["Reset point","","On a switch, the pressure where it releases after tripping"]],
+  rounds:[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[16,17,18,19],[20,21,22,23],[24,25,26,27],[28,29,30,31]],onDone:()=>markDone("terms")});
+
+/* ===== 8 QUIZ ===== */
+const Q=[
+  {q:"What did Torricelli conclude holds up the column of mercury?",o:["The vacuum at the top pulls it up","The weight of the air pushes it up","The glass tube holds it by friction","Heat from the room"],a:1,w:"He reasoned that the weight of the air presses on the dish and pushes the mercury up, the opposite of the 'nature abhors a vacuum' idea."},
+  {q:"A standard pressure gauge is open to the air at sea level. What does it read?",o:["0 psig","14.7 psig","29.92 psig","14.7 psia"],a:0,w:"A standard gauge measures from the air around it, so open air reads 0 psig. The same air is about 14.7 psia."},
+  {q:"How much pressure does 20 ft of water make at the bottom of a tank?",o:["About 2.3 psi","About 8.7 psi","About 20 psi","About 46 psi"],a:1,w:"20 ft × 0.433 psi/ft ≈ 8.66 psi."},
+  {q:"A gauge is mounted 10 ft below its tap on a full water line. Its reading is:",o:["About 4.3 psi high","About 4.3 psi low","About 23 psi high","Not affected"],a:0,w:"The water in the line adds its head: 10 ft × 0.433 psi/ft ≈ 4.3 psi, reading high."},
+  {q:"A 2 in² piston pushed with 50 lb drives a 20 in² piston. What force does the big piston make?",o:["50 lb","100 lb","500 lb","1,000 lb"],a:2,w:"50 lb ÷ 2 in² = 25 psi, the same everywhere in the oil. 25 psi × 20 in² = 500 lb. The big piston moves 1/10 as far."},
+  {q:"Why does a water meniscus curve down in the middle of a glass tube?",o:["Water sticks to glass more than to itself (adhesion beats cohesion)","Water sticks to itself more than to glass","Gravity pulls the middle down","The tube is too wide"],a:0,w:"Water climbs the walls because adhesion to glass is stronger than its cohesion. Read the bottom of the curve. Mercury does the opposite."},
+  {q:"Why tilt a manometer tube?",o:["To make the liquid lighter","To spread a small height along a longer scale so low pressures are easier to read","To change the pressure the manometer sees","So it can use mercury"],a:1,w:"The pressure still depends only on vertical height. Tilting stretches that height along the tube, so small readings spread out."},
+  {q:"A vacuum gauge reads 20 inHg vacuum at sea level. What is the absolute pressure in inHg?",o:["20 inHg abs","9.92 inHg abs","49.92 inHg abs","29.92 inHg abs"],a:1,w:"29.92 inHg − 20 inHg = 9.92 inHg absolute."},
+  {q:"Which is the strongest reason gauge pressure became the plant standard?",o:["It's always more accurate","Pipe and tank walls feel inside minus outside, and that's gauge pressure","Absolute gauges are illegal","Gauge pressure never changes with weather"],a:1,w:"Wall stress depends on the net push, inside minus outside. Ratings, relief settings, and hydrotests are all gauge."},
+  {q:"A Grade A gauge, 0–200 psi, reads 180 psi. How far off could it be?",o:["±1 psi","±2 psi","±4 psi","±10 psi"],a:2,w:"180 psi is in the top quarter, where Grade A allows ±2 % of span: 2 % of 200 psi = ±4 psi."},
+  {q:"Why do some cold-service gauges use silicone fill instead of glycerin?",o:["Silicone is cheaper","Glycerin thickens in the cold and makes the pointer sluggish","Glycerin conducts electricity","Silicone makes the gauge more accurate"],a:1,w:"Viscosity rises as temperature drops. Glycerin gets thick in the cold; silicone stays thinner."},
+  {q:"A low-pressure switch wired NO trips at 20 psi rising. The pump runs normally at 60 psi. Its contact is:",o:["Open, because NO means normally open","Closed, because the switch is actuated while the pump runs","Neither; it chatters","Open, because 60 psi is above the trip point"],a:1,w:"'Normal' means at rest, at minimum pressure. While the pump makes 60 psi, the switch is actuated and the NO contact is closed."},
+  {q:"An electronic pressure switch is set to trip at 80 psi and reset at 72 psi. What is its deadband?",o:["8 psi","72 psi","80 psi","152 psi"],a:0,w:"Deadband is the gap between trip and reset: 80 psi − 72 psi = 8 psi."}
+];
+const qAns=store.get("quiz",{});
+function renderQuiz(){const f=$("#quizForm");f.innerHTML="";
+  Q.forEach((it,i)=>{const d=document.createElement("div");d.className="box qitem";d.id="q"+i;
+    d.innerHTML=`<fieldset><legend>${i+1}. ${esc(it.q)}</legend>${it.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${qAns[i]===j?"checked":""}><span>${esc(o)}</span></label>`).join("")}</fieldset><p class="why">${esc(it.w)}</p>`;
+    d.querySelectorAll("input").forEach(r=>r.addEventListener("change",()=>{qAns[i]=+r.value;store.set("quiz",qAns);}));f.appendChild(d);});}
+renderQuiz();
+$("#quizForm").addEventListener("submit",e=>e.preventDefault());
+$("#quizCheck").addEventListener("click",()=>{let score=0,blank=0;
+  Q.forEach((it,i)=>{const d=$("#q"+i),sel=d.querySelector("input:checked");d.classList.add("checked");
+    d.querySelectorAll("label").forEach((l,j)=>{l.classList.remove("right","wrong");if(j===it.a)l.classList.add("right");});
+    if(!sel){blank++;return;} if(+sel.value===it.a)score++;else sel.closest("label").classList.add("wrong");});
+  $("#quizScore").textContent=`${score} / ${Q.length}${blank?` (${blank} blank)`:""}`; if(score>=Math.ceil(0.8*Q.length))markDone("quiz");});
+$("#quizReset").addEventListener("click",()=>{Object.keys(qAns).forEach(k=>delete qAns[k]);store.set("quiz",qAns);renderQuiz();$("#quizScore").textContent="";});
+const ta=$("#reflect");ta.value=store.get("reflect","");ta.addEventListener("input",()=>store.set("reflect",ta.value));
+$("#copyReflect").addEventListener("click",async()=>{const m=$("#copyMsg");try{await navigator.clipboard.writeText(ta.value);m.className="fb ok";m.textContent="Copied.";}catch(e){ta.select();m.className="fb no";m.textContent="Copy was blocked. Your text is selected: press Ctrl+C (or ⌘+C).";}});
+
+if(location.hash) openSection(location.hash.slice(1));
+
+})();
+</script>
+</body>
+</html>
