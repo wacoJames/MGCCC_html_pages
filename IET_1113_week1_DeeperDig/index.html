@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Deeper Dig: Introduction to Instrumentation</title>
+<style>
+/* Plan: match the IET 1113 "softened" Canvas homepage. Navy band header with gold eyebrow,
+   white card with gold top rule, Arial throughout, gold underline headings, grey callouts.
+   Layout: one accordion section per station; Next button at the bottom of each. */
+:root{
+  --navy:#041E41;
+  --gold:#FFB819;
+  --ink:#1B1B1B;
+  --text2:#2E3A47;
+  --muted:#4A5868;
+  --line:#DDE2E7;
+  --line2:#C1C6C8;
+  --panel:#F3F5F7;
+  --alt:#FAFBFC;
+  --slate:#3D5A80;
+  --good:#1D7A46;
+  --good-bg:#E7F4EC;
+  --bad:#B3261E;
+  --bad-bg:#FBEAE8;
+  --pv:#1D63C4;
+  --sp:#C62F2A;
+  --out:#7438B5;
+  --water:#5B9BD5;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#FFFFFF;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;padding:24px 16px}
+p{margin:0}
+a{color:var(--navy);font-weight:bold}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.label{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- card + header ---------- */
+.card{max-width:1100px;margin:0 auto;border:1px solid var(--line);border-top:4px solid var(--gold);background:#FFFFFF}
+.band{background:var(--navy);padding:18px 24px 20px}
+.band .eyebrow{color:var(--gold);font-size:.8em;letter-spacing:.06em;margin:0 0 6px}
+.band h1{color:#FFFFFF;margin:0;font-size:clamp(1.3em,2.4vw,1.85em);line-height:1.15;text-wrap:balance}
+.intro{padding:18px 24px 6px;display:grid;gap:14px}
+.intro .lede{font-size:1.1em;color:var(--text2);max-width:70ch}
+.srcline{font-size:.85em;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px}
+.meta div{border-top:2px solid var(--gold);padding-top:6px;min-width:150px}
+.meta strong{color:var(--navy);display:block;line-height:1.35}
+
+/* ---------- progress ---------- */
+.progwrap{display:flex;align-items:center;gap:12px;font-size:.9em;color:var(--muted)}
+.bar{width:180px;height:8px;background:var(--panel);border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--gold);width:0}
+.acc-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panels{padding:8px 24px 24px}
+details.station{border:1px solid var(--line2);border-left:4px solid var(--navy);background:#FFFFFF;margin-top:10px}
+details.station[open]{border-left-color:var(--gold)}
+details.station > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--panel)}
+details.station > summary::-webkit-details-marker{display:none}
+details.station > summary:hover{background:#E9EDF1}
+details.station[open] > summary{background:var(--navy)}
+details.station[open] > summary h2{color:#FFFFFF}
+summary .sn{font-size:.85em;font-weight:bold;color:var(--muted);min-width:1.8em}
+details.station[open] > summary .sn{color:var(--gold)}
+summary h2{border-bottom:none !important;padding-bottom:0 !important;font-size:1.2em !important;flex:1}
+summary .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;color:transparent;flex:none;background:#FFFFFF}
+details.station.done > summary .ck{background:var(--good);border-color:var(--good);color:#FFFFFF}
+summary .chev{width:10px;height:10px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg);margin:0 4px 4px;flex:none;transition:transform .15s}
+details.station[open] > summary .chev{border-color:#FFFFFF;transform:rotate(225deg);margin:4px 4px 0}
+.st-body{display:grid;gap:18px;padding:18px 20px 20px}
+h2{font-size:1.45em;color:var(--navy);margin:0;display:inline-block;border-bottom:3px solid var(--gold);padding-bottom:4px;justify-self:start}
+h3{font-size:1.15em;color:var(--navy);margin:0}
+.prose{max-width:72ch;display:grid;gap:10px}
+.box{background:#FFFFFF;border:1px solid var(--line);padding:18px 20px}
+.box.alt{background:var(--alt)}
+.callout{background:var(--panel);border-left:4px solid var(--gold);padding:14px 20px;max-width:80ch}
+.callout strong{color:var(--navy)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.done-row{display:flex;align-items:center;gap:10px;font-size:.95em;color:var(--muted)}
+.done-row input{width:20px;height:20px;accent-color:var(--good)}
+.pn{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{border:1px solid var(--line2);background:#FFFFFF;color:var(--navy);border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:bold;font-size:.95em;line-height:1.2}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.primary:hover{border-color:var(--navy)}
+.btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{font-weight:bold;min-height:1.5em}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.fb.ok::before{content:"✓ "} .fb.no::before{content:"✗ "}
+
+/* ---------- 1 loop ---------- */
+.loop-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.loop-svg{width:100%;height:auto;display:block}
+.loop-svg .blk{cursor:pointer}
+.loop-svg .blk rect{fill:var(--panel);stroke:var(--navy);stroke-width:2}
+.loop-svg .blk.sel rect{fill:var(--gold)}
+.loop-svg .blk text{fill:var(--navy);font-family:var(--font);font-weight:bold;font-size:17px}
+.loop-svg .verb{fill:var(--muted);font-family:var(--font);font-size:12px;letter-spacing:.04em}
+.loop-svg .arrow{stroke:var(--navy);stroke-width:2;fill:none}
+.loop-svg .ah{fill:var(--navy)}
+.loop-box{padding:0}
+.loop-box .loop-wrap{padding:18px 20px}
+.ex-tabs{display:flex;border-bottom:1px solid var(--line2);background:var(--panel)}
+.ex-tabs .btn{flex:1;border:none;border-right:1px solid var(--line2);border-radius:0;background:transparent;padding:12px 10px;font-size:.92em;box-shadow:inset 0 -4px 0 transparent}
+.ex-tabs .btn:last-child{border-right:none}
+.ex-tabs .btn:hover{background:#FFFFFF}
+.ex-tabs .btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;box-shadow:inset 0 -4px 0 var(--gold)}
+.blk-info{display:grid;gap:10px}
+.blk-info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.95em;border-top:1px solid var(--line);padding-top:10px}
+.blk-info dt{font-weight:bold;color:var(--navy)}
+.blk-info dd{margin:0}
+
+/* ---------- 1b sort ---------- */
+.sort{display:grid;gap:14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line2);background:var(--alt)}
+.pool.empty::before{content:"All cards placed. Press Check my sort.";color:var(--muted);font-size:.9em;align-self:center}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zone{border:2px solid var(--line2);background:#FFFFFF;display:grid;align-content:start;gap:8px;padding:0 0 10px;min-height:150px;cursor:pointer}
+.zone.armed{border-color:var(--gold);background:#FFFBEF}
+.zone.over{border-color:var(--navy);background:#FFF6DD}
+.zone-head{all:unset;box-sizing:border-box;display:block;background:var(--navy);color:#FFFFFF;font-weight:bold;padding:8px 10px;cursor:pointer;font-size:.95em}
+.zone-head .vb{display:block;color:var(--gold);font-size:.72em;letter-spacing:.06em;text-transform:uppercase}
+.zone-head:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.zone-cards{display:grid;gap:6px;padding:0 8px}
+.scard{border:1px solid var(--line2);background:#FFFFFF;color:var(--ink);border-radius:4px;padding:7px 10px;text-align:left;cursor:grab;font-size:.9em;line-height:1.3;display:grid;gap:2px}
+.scard:hover{border-color:var(--navy)}
+.scard .sys{font-size:.78em;color:var(--muted)}
+.scard.sel{background:#FFF6DD;border:2px solid var(--gold);padding:6px 9px}
+.scard.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.scard.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.scard .mk{font-weight:bold;margin-right:4px}
+.scard .mk.ok{color:var(--good)}
+.scard .mk.no{color:var(--bad)}
+.scard .why{font-size:.82em;color:var(--text2);display:none}
+.scard.wrong .why,.scard.right.note .why{display:block}
+.scard.dragging{opacity:.4}
+
+/* ---------- 2 matching ---------- */
+.match-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.scoreboard{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border-top:2px solid var(--gold);padding:4px 10px 0 0;min-width:96px}
+.stat strong{display:block;color:var(--navy);font-size:1.2em}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1.1em;-webkit-text-stroke:.5px #8a6200}
+.match-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line2);background:#FFFFFF;padding:10px 12px;border-radius:4px;cursor:pointer;min-height:48px}
+.mitem:hover{border-color:var(--navy)}
+.mitem .tag{min-width:30px;height:30px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;font-weight:bold;color:var(--navy);font-size:.85em;background:#FFFFFF}
+.mitem .t{font-weight:bold;color:var(--navy)}
+.mitem .sub{display:block;font-size:.82em;color:var(--muted);font-weight:normal;margin-top:2px}
+.mitem .d{font-size:.93em;line-height:1.4}
+.mitem.sel{background:#FFF6DD;border:2px solid var(--gold);padding:9px 11px}
+.mitem.paired{background:var(--panel)}
+.mitem.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.mitem.right .tag{border-color:var(--good);background:var(--good);color:#FFFFFF}
+.mitem.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mitem.wrong .tag{border-color:var(--bad);color:var(--bad)}
+.banner{background:var(--navy);color:#FFFFFF;padding:12px 18px;border-radius:4px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner .stars{font-size:1.4em}
+.banner[hidden]{display:none}
+
+/* ---------- 3 scaling ---------- */
+.scale-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.field{display:grid;gap:4px;font-size:.9em}
+.field label{font-weight:bold;color:var(--navy)}
+.field input,.field select{padding:7px 9px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.gauge{display:grid;gap:4px}
+.gauge .lbl{display:flex;justify-content:space-between;font-size:.85em;color:var(--muted)}
+.gauge .track{height:24px;border:1px solid var(--line2);background:var(--panel);position:relative;overflow:hidden}
+.gauge .fill{position:absolute;inset:0 auto 0 0;width:50%}
+.gauge.pvg .fill{background:var(--slate)}
+.gauge.sig .fill{background:var(--gold)}
+.big{font-size:1.8em;font-weight:bold;color:var(--navy);font-variant-numeric:tabular-nums}
+.formula{font-family:Consolas,"Courier New",monospace;font-size:.85em;background:var(--panel);border:1px dashed var(--line2);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+table.std{border-collapse:collapse;width:100%;max-width:640px;border:1px solid var(--line2);font-size:.95em}
+table.std th{background:var(--panel);color:var(--navy);padding:8px 12px;text-align:left;border-bottom:2px solid var(--gold)}
+table.std td{padding:8px 12px;border-top:1px solid var(--line)}
+table.std tr:nth-child(even) td{background:#F5F7FA}
+table.std .r{text-align:right;font-variant-numeric:tabular-nums}
+.practice input{width:9em;padding:7px 9px;border:1px solid var(--line2);border-radius:4px}
+
+/* ---------- 4 boiler ---------- */
+.sim{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.sim-left{display:grid;gap:12px;align-content:start}
+.drum-svg{width:100%;height:auto;display:block}
+.sim-right{display:grid;gap:12px;min-width:0}
+#trend{width:100%;height:240px;display:block;background:var(--alt);border:1px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid}
+.lg-sp i{border-color:var(--sp);border-top-style:dashed}
+.lg-pv i{border-color:var(--pv)}
+.lg-out i{border-color:var(--out);border-top-width:2px}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ro{border-top:2px solid var(--gold);background:var(--panel);padding:6px 10px}
+.ro .v{font-size:1.15em;font-weight:bold;font-variant-numeric:tabular-nums}
+.ro.pv .v{color:var(--pv)} .ro.out .v{color:var(--out)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ctl{display:grid;gap:4px;font-size:.88em}
+.ctl label{font-weight:bold;color:var(--navy);display:flex;justify-content:space-between;gap:8px}
+.ctl label .num{font-weight:normal;color:var(--ink)}
+.lamps{display:flex;gap:8px}
+.lamp{flex:1;text-align:center;font-size:.8em;font-weight:bold;border:1px solid var(--line2);padding:5px 4px;background:var(--panel);color:var(--muted)}
+.lamp.on{background:var(--bad);color:#FFFFFF;border-color:var(--bad)}
+.challenges{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.challenges li{display:flex;gap:10px;align-items:flex-start;font-size:.95em;padding:8px 0;border-bottom:1px solid var(--line)}
+.challenges input{margin-top:3px;width:18px;height:18px;accent-color:var(--good);flex:none}
+
+/* ---------- 5 action ---------- */
+.scn{display:grid;gap:10px}
+.scn .steps{display:none;margin:0;padding-left:1.3em;font-size:.95em}
+.scn.answered .steps{display:block}
+
+/* ---------- 6 tags ---------- */
+.tag-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.tag-input{font-size:1.6em;font-weight:bold;text-transform:uppercase;width:100%;padding:8px 12px;border:2px solid var(--navy);border-radius:4px;letter-spacing:.08em;color:var(--navy)}
+.bubble-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bubble{width:92px;height:92px;border-radius:50%;border:3px solid var(--navy);display:grid;place-items:center;font-weight:bold;font-size:1.3em;color:var(--navy);background:#FFFFFF;flex:none}
+.decode{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.decode li{display:grid;grid-template-columns:2.8em 1fr;gap:8px;align-items:baseline}
+.decode .L{font-weight:bold;background:var(--navy);color:#FFFFFF;text-align:center;border-radius:4px;padding:1px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.85em;font-weight:bold;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--navy);cursor:pointer}
+.chip:hover{border-color:var(--navy)}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:.92em}
+
+/* ---------- 7 signals ---------- */
+.sigtypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sigtype{display:grid;gap:8px;align-content:start}
+.sigtype svg{width:100%;height:28px;display:block}
+.sigtype svg line,.sigtype svg path{stroke:var(--navy);stroke-width:2;fill:none}
+.sigtype svg .hollow{fill:#FFFFFF}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.9em}
+
+/* ---------- 8 trends ---------- */
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trend-card{display:grid;gap:8px;align-content:start}
+.trend-card svg{width:100%;height:auto;display:block;background:var(--alt);border:1px solid var(--line)}
+.trend-card select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+
+/* ---------- 9 alarms ---------- */
+.annun-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.annun{background:#2A3138;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:4px solid #444D55}
+.win{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-weight:bold;font-size:.85em;line-height:1.1;padding:6px;background:#DFE3E6;color:#5F6B74;border:1px solid #111;text-transform:uppercase}
+.win.lit{background:#FFCF3F;color:#2A1D00;box-shadow:0 0 14px rgba(255,207,63,.7)}
+.win.flash{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%{background:#FFCF3F;color:#2A1D00}50%{background:#DFE3E6;color:#5F6B74}}
+.win .st{display:block;font-size:.72em;margin-top:3px;letter-spacing:.04em}
+.state-key{display:grid;gap:6px;font-size:.92em}
+.state-key > div{display:flex;gap:10px;align-items:center}
+.sw{width:30px;height:22px;border:1px solid #111;flex:none}
+.sw.off{background:#DFE3E6}.sw.solid{background:#FFCF3F}.sw.blink{background:repeating-linear-gradient(45deg,#FFCF3F 0 5px,#DFE3E6 5px 10px)}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc .box{display:grid;gap:8px;align-content:start}
+.func{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);font-size:.92em}
+.func .s{font-weight:bold}
+.func.lost{border-color:var(--bad)} .func.lost .s{color:var(--bad)}
+.func.okk .s{color:var(--good)}
+
+/* ---------- 10 quiz ---------- */
+.quiz{display:grid;gap:12px}
+.qitem fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+.qitem legend{font-weight:bold;color:var(--navy);margin-bottom:8px;padding:0}
+.qitem label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);background:#FFFFFF;cursor:pointer}
+.qitem label.right{border-color:var(--good);background:var(--good-bg)}
+.qitem label.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.qitem input{margin-top:4px;accent-color:var(--navy)}
+.qitem .why{font-size:.93em;color:var(--muted);display:none;margin-top:8px}
+.qitem.checked .why{display:block}
+.score{font-size:1.5em;font-weight:bold;color:var(--navy)}
+textarea{width:100%;min-height:140px;padding:10px 12px;border:1px solid var(--line2);border-radius:4px;line-height:1.5}
+
+footer{padding:14px 24px 20px;color:var(--muted);font-size:.85em;border-top:1px solid var(--line);background:var(--panel)}
+
+@media (max-width:820px){
+  body{padding:0}
+  .card{border-left:none;border-right:none}
+  .band,.intro,.panels,footer{padding-left:16px;padding-right:16px}
+  .st-body{padding:14px 14px 16px}
+  details.station > summary{padding:12px 14px}
+  .zones{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ex-tabs{flex-wrap:wrap}
+  .ex-tabs .btn{flex:1 1 50%;border-bottom:1px solid var(--line2)}
+  .loop-wrap,.scale-grid,.sim,.tag-grid,.annun-wrap,.cc,.sigtypes,.letters,.match-grid,.trends,.controls{grid-template-columns:minmax(0,1fr)}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sim-left{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  summary .chev{transition:none}
+  .win.flash{animation:none;background:repeating-linear-gradient(45deg,#FFCF3F 0 8px,#DFE3E6 8px 16px);color:#2A1D00}
+}
+
+/* ---------- Week 1 additions ---------- */
+.tl{display:grid;gap:8px;border-left:3px solid var(--gold);padding-left:16px;max-width:80ch}
+.tl-item{font-size:.95em;line-height:1.5}
+.tl-era{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase;font-weight:bold}
+.zones.auto{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.sub-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.cls{display:grid;gap:14px}
+.cls[hidden]{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);padding:12px 14px;font-size:.92em;line-height:1.4;color:var(--text2)}
+.fcard b{color:var(--navy)}
+.fcard .cap{float:left;font-family:Cambria,Georgia,"Times New Roman",serif;font-size:2.6em;line-height:.85;color:#BE7A1A;font-weight:bold;margin:2px 10px 0 0}
+.fcard .cap.sm{font-size:1.7em;line-height:1.1}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tq:last-child{border-bottom:none}
+.tq select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+.tq.ok select{border-color:var(--good);background:var(--good-bg)}
+.tq.no select{border-color:var(--bad);background:var(--bad-bg)}
+.sig{display:grid;gap:8px}
+.sig .why{display:none;font-size:.93em;color:var(--text2)}
+.sig.answered .why{display:block}
+@media (max-width:820px){.tq{grid-template-columns:minmax(0,1fr)}}
+#clsTabs .btn.seen::after{content:" \2713";}
+
+.rt-tabs{margin:2px 0 14px}
+.rt[hidden],.tryact[hidden]{display:none}
+.tryfold{margin-top:14px}
+details.station{scroll-margin-top:8px}
+.tryfold .tryact{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="band">
+    <p class="eyebrow">INSTRUMENTATION AND CONTROLS TECHNOLOGY &middot; ROBOTICS AND AUTOMATED MANUFACTURING &middot; IET 1113 &middot; WEEK 1 STUDY PAGE</p>
+    <h1>Week 1 Deeper Dig: Introduction to Instrumentation</h1>
+  </div>
+  <div class="intro">
+    <p class="lede">This page follows the Week 1 lecture in the same order and goes a little deeper. Work through the stations to practice the vocabulary, the control loop, and the four ways to classify an instrument. There is no math this week.</p>
+    <p class="srcline">Based in part on Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Chapter 6. Full credit at the bottom of the page.</p>
+    <div class="meta">
+      <div><span class="label">Time</span><strong>About 40–50 minutes</strong></div>
+      <div><span class="label">Order</span><strong>Any station, any order</strong></div>
+      <div><span class="label">Progress</span><strong>Saves in this browser</strong></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="progwrap" aria-live="polite"><span id="progText">0 of 8 done</span><div class="bar" aria-hidden="true"><span id="progBar"></span></div></div>
+    </div>
+
+    <!-- 1 WHY -->
+    <details class="station" id="why" data-title="Why we measure">
+      <summary><span class="sn">01</span><h2>Why we measure</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose">
+          <p>Workers cannot watch a process every second, but instruments can. Plants monitor process variables for three reasons:</p>
+          <ul style="margin:0;padding-left:1.3em">
+            <li><b>Protect people, equipment, and the environment.</b> Industry uses deadly equipment, fuels, and materials. Leaks, explosions, and runaway reactions can cause widespread damage.</li>
+            <li><b>Ensure products conform to specifications.</b> Off-spec product must be reworked, downgraded, or scrapped. You saw this idea in your quality control and lean classes: you cannot control what you do not measure.</li>
+            <li><b>Reduce waste and cost.</b> Early warning prevents shutdowns and wasted material and energy.</li>
+          </ul>
+        </div>
+        <div class="callout"><strong>Technician's view:</strong> many readings serve more than one purpose. A boiler drum level reading protects the boiler (safety), keeps steam quality right (quality), and avoids trips (cost).</div>
+      </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortWhy"></div>
+        
+      </div>
+      </div>
+    </details>
+
+    <!-- 2 EVOLUTION -->
+    <details class="station" id="evo" data-title="Evolution">
+      <summary><span class="sn">02</span><h2>How instrumentation evolved</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose"><p>Control did not start with computers. Read the timeline, then sort each event into its era.</p></div>
+        <div class="tl">
+          <div class="tl-item"><span class="tl-era">Before modern instruments</span><b>Watching and adjusting by hand.</b> An operator watched a sight glass and opened a valve by hand. A few clever machines controlled themselves, like James Watt's flyball governor on steam engines (1788): spinning weights rise as speed increases and throttle back the steam. That is measure, decide, and influence in one mechanical device.</div>
+          <div class="tl-item"><span class="tl-era">1920s–1930s: pneumatic</span><b>Air does the thinking.</b> Pneumatic controllers using 3–15 psi air signals spread through industry. Foxboro's Stabilog (about 1930) added reset (integral) action, and Taylor Instrument's Fulscope (1939) added "pre-act" (derivative), so full PID control existed in air long before electronics. Ziegler and Nichols, whose tuning methods you will meet later this semester, worked at Taylor.</div>
+          <div class="tl-item"><span class="tl-era">1959: first computer control</span><b>A Gulf Coast first.</b> On 12 March 1959, at Texaco's refinery in Port Arthur, Texas, an operator threw a switch and an RW-300 computer took control of a polymerization unit: the first computer to fully automate an industrial process.</div>
+          <div class="tl-item"><span class="tl-era">Late 1960s: PLCs</span><b>Logic in a box.</b> The programmable logic controller (Modicon 084) was built to replace relay panels in auto plants. You already know where that led.</div>
+          <div class="tl-item"><span class="tl-era">1975 onward: DCS</span><b>Control spread across the plant.</b> Honeywell's TDC 2000 and Yokogawa's CENTUM, both 1975, spread control across many controllers linked to operator stations. Many modern plants run on a DCS; many others run on PLCs with HMI software.</div>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortEvo"></div>
+      </div>
+      </div>
+    </details>
+
+    <!-- 3 BATCH -->
+    <details class="station" id="batch" data-title="Batch or continuous">
+      <summary><span class="sn">03</span><h2>What kind of process are we measuring?</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose">
+          <p>A <b>batch process</b> makes product one batch at a time, like following a recipe: feed, mix, heat or cool, react, discharge. Each step must be controlled, usually in a vessel called a reactor. Batch methods include mixing and blending, chemical reaction, separation, and polymerization.</p>
+          <p>A <b>continuous process</b> feeds raw material in and sends product out without stopping, around the clock, holding each variable at a constant setpoint.</p>
+          <p>Both depend on controlling <b>raw material quantity</b> (by weight, level, or flow) and <b>thermal energy</b>. An <b>endothermic</b> process needs heat added. An <b>exothermic</b> process releases heat that must be removed.</p>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortBatch"></div>
+      </div>
+      </div>
+    </details>
+
+    <!-- 4 LOOP -->
+    <details class="station" id="loop" data-title="Control loop">
+      <summary><span class="sn">04</span><h2>The control loop: you already know this</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose"><p>Every automated system does three jobs: <b>measure</b>, <b>decide</b>, and <b>influence</b>. Then the process reacts and the cycle repeats. Pick an example, then click each block to see which real device fills that role. The PLC example uses what you learned last semester.</p></div>
+        <div class="box loop-box">
+          <div class="ex-tabs" role="group" aria-label="Choose an example system" id="exTabs"></div>
+          <div class="loop-wrap">
+            <svg class="loop-svg" viewBox="0 0 440 330" role="group" aria-label="Control loop diagram. Each block is a button.">
+              <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+              <path class="arrow" d="M110,175 L110,95 L150,95" marker-end="url(#ah)"/>
+              <path class="arrow" d="M290,95 L330,95 L330,175" marker-end="url(#ah)"/>
+              <path class="arrow" d="M330,225 L330,255 L290,255" marker-end="url(#ah)"/>
+              <path class="arrow" d="M150,255 L110,255 L110,225" marker-end="url(#ah)"/>
+              <text class="verb" x="58" y="125">MEASURE</text>
+              <text class="verb" x="338" y="125">INFLUENCE</text>
+              <text class="verb" x="220" y="312" text-anchor="middle">REACT</text>
+              <g class="blk" data-k="ctl" tabindex="0" role="button" aria-label="Controller: decides"><rect x="150" y="65" width="140" height="60" rx="4"/><text x="220" y="92" text-anchor="middle">Controller</text><text class="verb" x="220" y="112" text-anchor="middle">DECIDE</text></g>
+              <g class="blk" data-k="sense" tabindex="0" role="button" aria-label="Transmitter: measures"><rect x="40" y="175" width="140" height="50" rx="4"/><text x="110" y="206" text-anchor="middle">Transmitter</text></g>
+              <g class="blk" data-k="fce" tabindex="0" role="button" aria-label="Final control element: influences"><rect x="260" y="175" width="140" height="50" rx="4"/><text x="330" y="206" text-anchor="middle">Final control</text></g>
+              <g class="blk" data-k="proc" tabindex="0" role="button" aria-label="The process: reacts"><rect x="150" y="230" width="140" height="50" rx="4"/><text x="220" y="261" text-anchor="middle">The process</text></g>
+            </svg>
+            <div class="blk-info"><div id="blkInfo" aria-live="polite"></div></div>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Three letters you will use all semester</h3>
+          <table class="std"><caption class="sr-only">Loop terms</caption>
+            <thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><b>PV</b>, process variable</td><td>What we measure (the actual level, pressure, temperature…)</td></tr>
+              <tr><td><b>SP</b>, setpoint</td><td>What we want the PV to be</td></tr>
+              <tr><td><b>MV</b>, manipulated variable</td><td>What the controller sends to the final control element (the controller output)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Watch out for "CV."</strong> In Allen-Bradley's PID and PIDE instructions (Studio 5000), CV means <i>control variable</i>, the controller <b>output</b>. In many textbooks and in advanced process control, CV means <i>controlled variable</i>, the <b>PV</b> side. Same two letters, opposite ends of the loop. Always check whose documentation you are reading.</div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="sortLoop"></div>
+      </div>
+      </div>
+    </details>
+
+    <!-- 5 CLASSIFY -->
+    <details class="station" id="classify" data-title="Classifying instruments">
+      <summary><span class="sn">05</span><h2>Four ways to classify an instrument</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>Every instrument can be described four ways: by <b>type</b> (what it measures), <b>location</b> (where it is installed), <b>function</b> (what it does with the measurement), and <b>signal</b> (how it communicates). Work through all four parts below.</p></div>
+
+        <div class="sub-tabs" role="group" aria-label="Classification" id="clsTabs">
+          <button class="btn" data-c="type" aria-pressed="true">By type</button>
+          <button class="btn" data-c="loc" aria-pressed="false">By location</button>
+          <button class="btn" data-c="func" aria-pressed="false">By function</button>
+          <button class="btn" data-c="sig" aria-pressed="false">By signal</button>
+        </div>
+
+        <div class="cls" data-c="type">
+          <div class="prose"><p><b>By type</b> means the process variable the instrument measures. Each has its own units. Match each measurement to a common unit.</p></div>
+          <div class="tryfold"><button type="button" class="btn primary tryopen" aria-expanded="false">✍ Ready? Try it ▸</button><div class="tryact" hidden><div id="matchUnits"></div></div></div>
+        </div>
+
+        <div class="cls" data-c="loc" hidden>
+          <div class="prose">
+            <p><b>Local</b> (field) instruments are in or near the process. Field operators monitor conditions there, and can control the process right where the measurement is taken. A local loop can still be automatic: a field-mounted pneumatic controller, or a flyball governor on a generator, controls with no control room involved.</p>
+            <p><b>Remote</b> instruments are away from the process, often in a control room. A remote reading needs a <b>signal</b>, pneumatic or electronic, to carry it there.</p>
+          </div>
+          <div class="tryfold"><button type="button" class="btn primary tryopen" aria-expanded="false">✍ Ready? Try it ▸</button><div class="tryact" hidden><div id="sortLoc"></div></div></div>
+        </div>
+
+        <div class="cls" data-c="func" hidden>
+          <div class="prose"><p><b>By function</b> means what the instrument does with the measurement. These letters become the second part of an instrument tag: <b>LT</b> = level transmitter, <b>PIC</b> = pressure indicating controller. The first letter is always the variable measured.</p></div>
+          <div class="fgrid">
+            <div class="fcard"><span class="cap">E</span><b>Sense</b><br>Primary element: thermocouple, orifice plate</div>
+            <div class="fcard"><span class="cap">T</span><b>Transmit</b><br>Sends a 4–20 mA or digital signal</div>
+            <div class="fcard"><span class="cap">I</span><b>Indicate</b><br>Gauge or display: the value right now</div>
+            <div class="fcard"><span class="cap">R</span><b>Record</b><br>Trend recorder or historian: values over time</div>
+            <div class="fcard"><span class="cap">C</span><b>Control</b><br>Compares PV to SP and sets the output</div>
+            <div class="fcard"><span class="cap sm">S/A</span><b>Switch / alarm</b><br>Trips at a set point: switch, annunciator</div>
+            <div class="fcard"><span class="cap">V</span><b>Final control</b><br>Control valve; also dampers and drives</div>
+          </div>
+          <div class="tryfold"><button type="button" class="btn primary tryopen" aria-expanded="false">✍ Ready? Try it ▸</button><div class="tryact" hidden><div id="matchFunc"></div></div></div>
+        </div>
+
+        <div class="cls" data-c="sig" hidden>
+          <div class="prose"><p><b>By signal</b> means how the reading travels. Only pneumatic is close to a single standard. Electronic and digital signals come in many varieties, and the plant you work in decides which ones you learn.</p></div>
+          <table class="std" style="max-width:none"><caption class="sr-only">Signal types</caption>
+            <thead><tr><th scope="col">Signal</th><th scope="col">Carried by</th><th scope="col">Typical standard</th><th scope="col">What it carries</th></tr></thead>
+            <tbody>
+              <tr><td><b>Pneumatic</b></td><td>Air pressure in tubing; needs a clean, dry instrument air supply</td><td>3–15 psi</td><td>One value; no electricity needed at the device</td></tr>
+              <tr><td><b>Analog electronic</b></td><td>DC current or voltage in a wire pair</td><td>4–20 mA most common; also 1–5 V, 0–10 V</td><td>One value</td></tr>
+              <tr><td><b>HART</b> (hybrid)</td><td>4–20 mA plus a digital signal on the same wires</td><td>4–20 mA + digital</td><td>The value, plus diagnostics and settings</td></tr>
+              <tr><td><b>Digital network</b></td><td>Digital data on a network</td><td>Many protocols: Foundation Fieldbus, Profibus PA, Modbus, EtherNet/IP</td><td>Many values, plus diagnostics</td></tr>
+            </tbody>
+          </table>
+          <div class="callout"><strong>Live zero.</strong> On a 4–20 mA loop, 4 mA is 0% and 20 mA is 100%. Through a 250 Ω resistor that becomes 1–5 V (0.004 A × 250 Ω = 1 V; 0.020 A × 250 Ω = 5 V). Because 0% is 4 mA, a reading of 0 mA tells you something is broken.</div>
+          <div class="tryfold"><button type="button" class="btn primary tryopen" aria-expanded="false">✍ Ready? Try it ▸</button><div class="tryact" hidden><div class="box alt"><h3 style="margin-bottom:8px">Is this signal healthy?</h3><div id="sigCheck" style="display:grid;gap:10px"></div></div></div></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 6 VARIABLES -->
+    <details class="station" id="vars" data-title="Variables interact">
+      <summary><span class="sn">06</span><h2>Variables affect each other</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose">
+          <p>Process variables are related: pressure, temperature, and volume; liquid pressure and liquid height; boiling point and pressure; density and temperature. An instrument reading can change because something <i>else</i> changed.</p>
+          <p><b>The warming tank.</b> A straight-sided open tank holds liquid. Its level is measured by a pressure transmitter at the bottom, which reads the pressure of the liquid column above it. The liquid warms up. Predict what happens, then check.</p>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box" id="tankQ" style="display:grid;gap:10px"></div>
+        <div class="row"><button class="btn primary" id="tankCheck">Check my predictions</button><span class="fb" id="tankFb" aria-live="polite"></span></div>
+        <div class="callout" id="tankWhy" hidden><strong>Why:</strong> warming liquid expands, so its volume and its actual level go up, and its density goes down. The mass in the tank did not change, so the weight of the liquid pressing on the bottom, and the pressure the transmitter reads, stays about the same. The transmitter assumes a fixed density, so it keeps reporting about the same level while the real level rises. A technician has to know this, or a "bad transmitter" gets replaced for no reason. You will work with this in the level unit.</div>
+      </div>
+      </div>
+    </details>
+
+    <!-- 7 TERMS -->
+    <details class="station" id="terms" data-title="Key terms">
+      <summary><span class="sn">07</span><h2>Key terms match-up</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>These are the terms from the lecture slides. Click a term, then click the definition that fits. When every term has a match, press <b>Check matches</b>. Clear a round on the first try to earn three stars.</p></div>
+        <div id="matchTerms"></div>
+      </div>
+    </details>
+
+    <!-- 8 QUIZ -->
+    <details class="station" id="quiz" data-title="Final check">
+      <summary><span class="sn">08</span><h2>Final check</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>Ten questions covering the whole week. Answer them all, then check. Each one explains the right answer.</p></div>
+        <form class="quiz" id="quizForm"></form>
+        <div class="row"><button class="btn primary" id="quizCheck">Check answers</button><button class="btn" id="quizReset">Start over</button><span class="score" id="quizScore" aria-live="polite"></span></div>
+        <div class="box alt" style="display:grid;gap:10px">
+          <h3>Explain it simply</h3>
+          <p style="max-width:72ch">The textbook's author says the best way to learn is to explain an idea as simply as you can without getting it wrong. Pick one idea from this week (the control loop, live zero, local versus remote, the warming tank) and explain it below in plain words. Your notes stay in this browser.</p>
+          <label for="reflect" class="sr-only">Your explanation</label>
+          <textarea id="reflect" placeholder="A control loop is like..."></textarea>
+          <div class="row"><button class="btn" id="copyReflect">Copy my explanation</button><span id="copyMsg" class="fb" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    <p><b>Source and credit.</b> Parts of this page are adapted from Tony R. Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Version 2.33, Chapter 6: "Introduction to Industrial Instrumentation." Get the latest revision free at <a href="https://www.ibiblio.org/kuphaldt/socratic/sinst/">ibiblio.org</a>. The textbook is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.</p>
+    <p style="margin-top:6px">The activities, wording, and history notes were written for IET 1113 and are not part of the original text. Page design and interactive engines adapted from the IET 1113 Chapter 6 review page.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const PFX="w1r1:";
+const store={get(k,d){try{const v=localStorage.getItem(PFX+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v));}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== accordion + progress ===== */
+const panels=$$("details.station");
+const done=store.get("done",{});
+panels.forEach((p,i)=>{
+  const next=panels[i+1];
+  const f=document.createElement("div"); f.className="foot";
+  f.innerHTML=`<label class="done-row"><input type="checkbox" data-done="${p.id}"> Mark this station done</label><div class="pn">${next?`<button type="button" class="btn primary" data-next="${next.id}">Next: ${esc(next.dataset.title)} →</button>`:`<button type="button" class="btn" data-next="">Close this station</button>`}</div>`;
+  p.querySelector(".st-body").appendChild(f);
+  p.addEventListener("toggle",()=>{ if(!p.open) return; panels.forEach(o=>{ if(o!==p&&o.open) o.open=false; }); });
+});
+function openSection(id){const t=document.getElementById(id); if(!t) return; t.open=true; t.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}); t.querySelector("summary").focus({preventScroll:true});}
+$$("[data-next]").forEach(b=>b.addEventListener("click",()=>{const cur=b.closest("details.station"); cur.open=false; if(b.dataset.next) openSection(b.dataset.next); else cur.scrollIntoView({block:"nearest"});}));
+function renderProgress(){let n=0; panels.forEach(p=>{const d=!!done[p.id]; if(d)n++; p.classList.toggle("done",d);}); $("#progText").textContent=`${n} of ${panels.length} done`; $("#progBar").style.width=(n/panels.length*100)+"%";}
+$$("[data-done]").forEach(cb=>{cb.checked=!!done[cb.dataset.done]; cb.addEventListener("change",()=>{done[cb.dataset.done]=cb.checked; store.set("done",done); renderProgress();});});
+function markDone(id){ if(!done[id]){ done[id]=true; store.set("done",done); const cb=document.querySelector(`[data-done="${id}"]`); if(cb) cb.checked=true; renderProgress(); } }
+renderProgress();
+
+/* ===== generic SORT engine ===== */
+function makeSort(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const best=store.get(cfg.key+"Best",cfg.rounds.map(()=>0));
+  const ZN=Object.fromEntries(cfg.zones.map(z=>[z.k,`${z.t}${z.v?" ("+z.v.toLowerCase()+")":""}`]));
+  let R=0;
+  const ns=r=>({place:{},right:{},wrong:{},checks:0,sel:null,complete:false,order:shuffle(cfg.rounds[r].cards.map(c=>c.id))});
+  const SS=cfg.rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0 / 0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <p data-r="note" style="font-size:.92em;color:var(--muted)"></p>
+  <div class="banner" data-r="banner" hidden></div>
+  <div><span class="label">Cards to sort</span><div class="pool" data-r="pool" aria-label="Cards not yet placed"></div></div>
+  <div class="zones auto" data-r="zones"></div>
+  <div class="row"><button class="btn primary" data-r="check">Check my sort</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const cardById=id=>cfg.rounds[R].cards.find(c=>c.id===id);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const st=SS[R], RD=cfg.rounds[R];
+    const rb=q("rb"); rb.innerHTML="";
+    if(cfg.rounds.length>1) cfg.rounds.forEach((r,i)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",i===R);b.textContent=`Round ${i+1}${best[i]?" "+starStr(best[i]):""}`;b.addEventListener("click",()=>{R=i;render();});rb.appendChild(b);});
+    q("note").textContent=RD.note||"";
+    const mk=id=>{
+      const c=cardById(id), b=document.createElement("button"); b.type="button"; b.className="scard";
+      if(st.sel===id) b.classList.add("sel");
+      if(st.right[id]){b.classList.add("right"); if(c.note) b.classList.add("note");} else if(st.wrong[id]) b.classList.add("wrong");
+      const mark=st.right[id]?`<span class="mk ok" aria-hidden="true">✓</span>`:st.wrong[id]?`<span class="mk no" aria-hidden="true">✗</span>`:"";
+      b.innerHTML=`<span>${mark}${esc(c.t)}</span>${c.sys?`<span class="sys">${esc(c.sys)}</span>`:""}<span class="why">${esc(c.w)}</span>`;
+      const where=st.place[id]?`placed in ${ZN[st.place[id]]}`:"not placed";
+      b.setAttribute("aria-label",`${c.t}. ${st.right[id]?"Correct, ":st.wrong[id]?"Not right, move it. ":""}${where}.`);
+      b.setAttribute("aria-pressed",st.sel===id);
+      if(!st.right[id]&&!st.complete){ b.draggable=true;
+        b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",rootId+"|"+id);e.dataTransfer.effectAllowed="move";b.classList.add("dragging");});
+        b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+      } else b.setAttribute("aria-disabled","true");
+      b.addEventListener("click",e=>{e.stopPropagation(); if(st.right[id]||st.complete) return; st.sel=st.sel===id?null:id; if(st.sel) say(`${c.t} selected. Now choose a box.`); render();});
+      return b;
+    };
+    const pool=q("pool"); pool.innerHTML="";
+    st.order.filter(id=>!st.place[id]).forEach(id=>pool.appendChild(mk(id)));
+    pool.classList.toggle("empty",!pool.children.length);
+    const zw=q("zones"); zw.innerHTML="";
+    cfg.zones.forEach(z=>{
+      const d=document.createElement("div"); d.className="zone"; d.setAttribute("role","group"); d.setAttribute("aria-label",ZN[z.k]);
+      if(st.sel) d.classList.add("armed");
+      const h=document.createElement("button"); h.type="button"; h.className="zone-head";
+      h.innerHTML=`${z.v?`<span class="vb">${esc(z.v)}</span>`:""}${esc(z.t)}`;
+      h.setAttribute("aria-label",st.sel?`Put ${cardById(st.sel).t} in ${ZN[z.k]}`:ZN[z.k]);
+      d.appendChild(h);
+      const cw=document.createElement("div"); cw.className="zone-cards";
+      RD.cards.filter(c=>st.place[c.id]===z.k).forEach(c=>cw.appendChild(mk(c.id)));
+      d.appendChild(cw);
+      d.addEventListener("click",()=>{ if(st.sel) place(st.sel,z.k); });
+      d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over");});
+      d.addEventListener("dragleave",()=>d.classList.remove("over"));
+      d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id))place(id,z.k);});
+      zw.appendChild(d);
+    });
+    pool.ondragover=e=>e.preventDefault();
+    pool.ondrop=e=>{e.preventDefault();const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id)&&!st.right[id]){delete st.place[id];delete st.wrong[id];render();}};
+    pool.onclick=()=>{ if(st.sel&&st.place[st.sel]){ delete st.place[st.sel]; delete st.wrong[st.sel]; st.sel=null; render(); } };
+    const n=RD.cards.length, ok=RD.cards.filter(c=>st.right[c.id]).length;
+    q("score").textContent=`${ok} / ${n}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]); q("best").setAttribute("aria-label",`Best: ${best[R]} of 3 stars`);
+    const ban=q("banner");
+    if(st.complete){
+      const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=SS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${cfg.rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();});
+    } else ban.hidden=true;
+  }
+  function place(id,zk){const st=SS[R]; if(st.right[id]||st.complete) return; st.place[id]=zk; delete st.wrong[id]; st.sel=null; say(`${cardById(id).t} placed in ${ZN[zk]}.`); q("fb").textContent=""; q("fb").className="fb"; render();}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=SS[R], RD=cfg.rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=RD.cards.filter(c=>!st.place[c.id]).length;
+      if(open){fb.className="fb no";fb.textContent=`Place all ${RD.cards.length} cards first. ${open} still in the pile.`;say(fb.textContent);return;}
+      st.checks++;
+      RD.cards.forEach(c=>{ if(st.right[c.id]) return; if(c.z.includes(st.place[c.id])){st.right[c.id]=true;delete st.wrong[c.id];} else st.wrong[c.id]=true; });
+      const ok=RD.cards.filter(c=>st.right[c.id]).length;
+      if(ok===RD.cards.length){
+        st.complete=true; const s=st.checks===1?3:st.checks===2?2:1;
+        if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);}
+        fb.className="fb ok"; fb.textContent=`All ${RD.cards.length} sorted correctly!`;
+        if(cfg.onDone && best.every(b=>b>0)) cfg.onDone();
+      } else { fb.className="fb no"; fb.textContent=`${ok} of ${RD.cards.length} correct. Cards marked ✗ say why. Move them and check again.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+
+/* ===== generic MATCH engine ===== */
+function makeMatch(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const V=cfg.items, rounds=cfg.rounds, L="ABCDEFGH";
+  const best=store.get(cfg.key+"Best",rounds.map(()=>0));
+  let R=0;
+  const ns=r=>{let o; do{o=shuffle(rounds[r]);}while(rounds[r].length>1&&o.every((v,i)=>v===rounds[r][i])); return {defOrder:o,pairs:{},right:{},wrong:{},checks:0,selT:null,selD:null,complete:false};};
+  const MS=rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <div class="banner" data-r="banner" hidden></div>
+  <div class="match-grid"><div class="mcol"><span class="label">${esc(cfg.leftLabel||"Terms")}</span><div class="mcol" data-r="terms"></div></div><div class="mcol"><span class="label">${esc(cfg.rightLabel||"Definitions")}</span><div class="mcol" data-r="defs"></div></div></div>
+  <div class="row"><button class="btn primary" data-r="check">Check matches</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const rb=q("rb"); rb.innerHTML="";
+    if(rounds.length>1) rounds.forEach((_,r)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",r===R);b.textContent=`Round ${r+1}${best[r]?" "+starStr(best[r]):""}`;b.addEventListener("click",()=>{R=r;render();});rb.appendChild(b);});
+    const st=MS[R], terms=rounds[R];
+    const pairOfDef={}; Object.entries(st.pairs).forEach(([t,d])=>pairOfDef[d]=+t);
+    const T=q("terms"); T.innerHTML="";
+    terms.forEach(t=>{
+      const [name,abbr]=V[t], d=st.pairs[t];
+      const b=document.createElement("button"); b.type="button"; b.className="mitem";
+      if(st.selT===t) b.classList.add("sel"); if(d!==undefined) b.classList.add("paired");
+      if(st.right[t]) b.classList.add("right"); else if(st.wrong[t]) b.classList.add("wrong");
+      const Lt=d!==undefined?L[st.defOrder.indexOf(d)]:"?";
+      const status=st.right[t]?"Correct":st.wrong[t]?"Not a match. Pick again.":d!==undefined?`Matched to ${Lt}`:"No match yet";
+      b.innerHTML=`<span class="tag" aria-hidden="true">${st.right[t]?"✓":st.wrong[t]?"✗":Lt}</span><span><span class="t">${esc(name)}${abbr?` (${esc(abbr)})`:""}</span><span class="sub">${status}</span></span>`;
+      b.setAttribute("aria-label",`${name}. ${status}.`); b.setAttribute("aria-pressed",st.selT===t);
+      b.addEventListener("click",()=>{ if(st.right[t]||st.complete) return; if(st.selD!==null) pair(t,st.selD); else {st.selT=st.selT===t?null:t; if(st.selT!==null) say(`${name} selected. Now choose its match.`);} render(); });
+      T.appendChild(b);
+    });
+    const D=q("defs"); D.innerHTML="";
+    st.defOrder.forEach((d,i)=>{
+      const b=document.createElement("button"); b.type="button"; b.className="mitem"; const owner=pairOfDef[d];
+      if(st.selD===d) b.classList.add("sel");
+      if(owner!==undefined){ b.classList.add("paired"); if(st.right[owner]) b.classList.add("right"); else if(st.wrong[owner]) b.classList.add("wrong"); }
+      b.innerHTML=`<span class="tag" aria-hidden="true">${L[i]}</span><span><span class="d">${esc(V[d][2])}</span>${owner!==undefined?`<span class="sub">Matched: ${esc(V[owner][0])}</span>`:""}</span>`;
+      b.setAttribute("aria-label",`Choice ${L[i]}: ${V[d][2]}`); b.setAttribute("aria-pressed",st.selD===d);
+      b.addEventListener("click",()=>{ if(st.complete) return; if(owner!==undefined&&st.right[owner]) return; if(st.selT!==null) pair(st.selT,d); else {st.selD=st.selD===d?null:d; if(st.selD!==null) say(`Choice ${L[i]} selected. Now choose its term.`);} render(); });
+      D.appendChild(b);
+    });
+    q("score").textContent=`${terms.filter(t=>st.right[t]).length} / ${terms.length}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]);
+    const ban=q("banner");
+    if(st.complete){ const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=MS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{MS[R]=ns(R);q("fb").textContent="";render();});
+    } else ban.hidden=true;
+  }
+  function pair(t,d){const st=MS[R]; Object.keys(st.pairs).forEach(k=>{ if(st.pairs[k]===d&&!st.right[k]) delete st.pairs[k]; }); st.pairs[t]=d; delete st.wrong[t]; st.selT=null; st.selD=null; say(`${V[t][0]} matched.`); q("fb").textContent=""; q("fb").className="fb";}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=MS[R], terms=rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=terms.filter(x=>!st.right[x]&&st.pairs[x]===undefined).length;
+      if(open){fb.className="fb no";fb.textContent=`Match all ${terms.length} first. ${open} still need a match.`;return;}
+      st.checks++;
+      terms.forEach(x=>{ if(st.right[x]) return; if(st.pairs[x]===x) st.right[x]=true; else st.wrong[x]=true; });
+      const ok=terms.filter(x=>st.right[x]).length;
+      if(ok===terms.length){ st.complete=true; const s=st.checks===1?3:st.checks===2?2:1; if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);} fb.className="fb ok"; fb.textContent=`All ${terms.length} correct!`; if(cfg.onDone&&best.every(b=>b>0)) cfg.onDone(); }
+      else { fb.className="fb no"; fb.textContent=`${ok} of ${terms.length} correct. Items marked ✗ need a new match.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){MS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+
+/* ===== 1 WHY ===== */
+makeSort("sortWhy",{key:"why",title:"You try it: why is this measured?",
+  intro:"Sort each reading by its main purpose. Drag a card, or click a card and then click its box. Some cards fit more than one box; the feedback will tell you.",
+  zones:[{k:"safe",t:"Safety",v:"Protect"},{k:"qual",t:"Quality",v:"Meet spec"},{k:"cost",t:"Cost",v:"Save"}],
+  rounds:[{cards:[
+    {id:"w1",t:"Low-low water level shuts down a boiler before the tubes overheat",z:["safe"],w:"Uncovered boiler tubes can overheat and fail. This protects people and equipment."},
+    {id:"w2",t:"A gas detector alarms on a hydrogen sulfide leak",z:["safe"],w:"Toxic gas detection protects people first."},
+    {id:"w3",t:"A chlorine analyzer keeps plant effluent within permit limits",z:["safe"],w:"Discharge limits protect the environment, which counts as protection."},
+    {id:"w4",t:"Batch temperature held within ±1 °F so the product meets spec",z:["qual"],w:"Holding a tight temperature is about product quality."},
+    {id:"w5",t:"Product pH checked before it ships to a customer",z:["qual"],w:"Checking a product property before shipping is quality control."},
+    {id:"w6",t:"A steam flow meter shows a stuck-open valve wasting steam",z:["cost"],w:"Wasted steam is wasted fuel and money."},
+    {id:"w7",t:"A flow totalizer counts barrels shipped so the customer is billed correctly",z:["cost"],w:"Accurate totals protect revenue."},
+    {id:"w8",t:"A feed tank level transmitter keeps a pump from running dry and tripping the unit",z:["cost","safe"],note:true,w:"Mostly cost (avoiding a unit trip), but a dry-running pump can also be a safety problem. Either box counts."}
+  ]}],
+  onDone:()=>markDone("why")});
+
+/* ===== 2 EVOLUTION ===== */
+makeSort("sortEvo",{key:"evo",title:"You try it: which era?",
+  intro:"Sort each event into its era.",
+  zones:[{k:"pre",t:"Before modern instruments"},{k:"pn",t:"Pneumatic era"},{k:"cmp",t:"First computers"},{k:"plc",t:"PLCs"},{k:"dcs",t:"DCS"}],
+  rounds:[{cards:[
+    {id:"e1",t:"Flyball governor throttles a steam engine",z:["pre"],w:"Watt's governor (1788) was purely mechanical, long before modern instruments."},
+    {id:"e2",t:"Operator watches a sight glass and opens a valve by hand",z:["pre"],w:"Visual observation and manual adjustment came first."},
+    {id:"e3",t:"Foxboro Stabilog adds reset (integral) action",z:["pn"],w:"About 1930: a pneumatic controller."},
+    {id:"e4",t:"Taylor Fulscope adds \"pre-act\" (derivative)",z:["pn"],w:"1939: full PID control in air."},
+    {id:"e5",t:"3–15 psi air signals carry measurements",z:["pn"],w:"The pneumatic signal standard."},
+    {id:"e6",t:"RW-300 takes control of a Port Arthur, Texas refinery unit",z:["cmp"],w:"1959: the first computer to fully automate an industrial process."},
+    {id:"e7",t:"Modicon 084 replaces relay panels in an auto plant",z:["plc"],w:"Late 1960s: the first PLCs."},
+    {id:"e8",t:"Honeywell TDC 2000 and Yokogawa CENTUM spread control across many controllers",z:["dcs"],w:"1975: the first distributed control systems."}
+  ]}],
+  onDone:()=>markDone("evo")});
+
+/* ===== 3 BATCH ===== */
+makeSort("sortBatch",{key:"batch",title:"You try it: batch or continuous?",
+  zones:[{k:"b",t:"Batch",v:"One at a time"},{k:"c",t:"Continuous",v:"Never stops"}],
+  rounds:[
+   {note:"Round 1: products.",cards:[
+    {id:"b1",t:"Beer in a brewery",z:["b"],w:"Brewed one batch at a time, following a recipe."},
+    {id:"b2",t:"Pharmaceutical tablets",z:["b"],w:"Made and tracked batch by batch."},
+    {id:"b3",t:"Liquid detergent",z:["b"],w:"Mixed in batches."},
+    {id:"b4",t:"Explosives",z:["b"],w:"Made in small, tightly controlled batches."},
+    {id:"b5",t:"Gasoline from a refinery",z:["c"],w:"Refineries run around the clock."},
+    {id:"b6",t:"Paper on a paper machine",z:["c"],w:"Pulp goes in, paper comes out, without stopping."},
+    {id:"b7",t:"Plastic garbage bags",z:["c"],w:"Film is extruded continuously."},
+    {id:"b8",t:"Bulk chemicals",z:["c"],w:"Large volumes of one product, made continuously."}]},
+   {note:"Round 2: features.",cards:[
+    {id:"f1",t:"Follows a recipe, one step after another",z:["b"],w:"Batch processing is like following a recipe."},
+    {id:"f2",t:"Feed, mix, heat or cool, react, discharge",z:["b"],w:"These are the steps of a batch sequence."},
+    {id:"f3",t:"Usually made in a vessel called a reactor",z:["b"],w:"Batch products are typically made in a reactor."},
+    {id:"f4",t:"Raw material in, product out, without stopping",z:["c"],w:"That is the definition of continuous."},
+    {id:"f5",t:"Each variable held at a constant setpoint around the clock",z:["c"],w:"Continuous processes hold steady setpoints."},
+    {id:"f6",t:"Built to make large quantities of one product",z:["c"],w:"Continuous processing is for large volumes."}]}],
+  onDone:()=>markDone("batch")});
+
+/* ===== 4 LOOP ===== */
+const examples={
+  plc:{name:"PLC pressure loop",ctl:["PLC running a PID instruction","The program compares the pressure signal to setpoint and calculates the output."],sense:["Pressure transmitter on an analog input","Sends 4–20 mA that rises with line pressure."],fce:["Analog output to a pump drive","The drive speeds the pump up or down."],proc:["Water pressure in the line","PV: line pressure. SP: the pressure you want."]},
+  boiler:{name:"Boiler drum level",ctl:["LIC, level indicating controller","Compares the level signal to the operator's setpoint."],sense:["LT, level transmitter","Sends a signal that rises with water level."],fce:["Feedwater control valve","More signal opens it further."],proc:["Water level in the steam drum","Too low and tubes can burn through. Too high and water carries over with the steam."]},
+  thermo:{name:"Home thermostat",ctl:["Thermostat","Compares room temperature to the temperature you set, then calls for heat or cooling."],sense:["Thermostat's temperature sensor","The same box measures and decides here."],fce:["Furnace or air conditioner","Adds heat or removes it."],proc:["Air temperature in the house","PV: room temperature. SP: the comfort setting."]},
+  gov:{name:"Flyball governor",ctl:["Linkage and spring","The spring sets the desired speed; the linkage compares it to the flyweights' position."],sense:["Spinning flyweights","They swing outward as speed increases."],fce:["Steam or fuel valve","The linkage throttles it as the weights rise."],proc:["Engine speed","A local, fully mechanical, automatic loop with no signal at all."]}
+};
+const roleNames={sense:"Measure: transmitter",ctl:"Decide: controller",fce:"Influence: final control element",proc:"React: the process"};
+let curEx="plc",curBlk="ctl";
+Object.entries(examples).forEach(([k,v])=>{const b=document.createElement("button");b.className="btn";b.textContent=v.name;b.dataset.ex=k;b.addEventListener("click",()=>{curEx=k;renderLoop();});$("#exTabs").appendChild(b);});
+$$(".loop-svg .blk").forEach(g=>{const pick=()=>{curBlk=g.dataset.k;renderLoop();};g.addEventListener("click",pick);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});});
+function renderLoop(){
+  $$("#exTabs .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ex===curEx));
+  $$(".loop-svg .blk").forEach(g=>{const s=g.dataset.k===curBlk;g.classList.toggle("sel",s);g.setAttribute("aria-pressed",s);});
+  const ex=examples[curEx],d=ex[curBlk];
+  $("#blkInfo").innerHTML=`<span class="label">${esc(ex.name)}</span><h3>${roleNames[curBlk]}</h3><p><b>${esc(d[0])}.</b> ${esc(d[1])}</p><dl><dt>Measure</dt><dd>${esc(ex.sense[0])}</dd><dt>Decide</dt><dd>${esc(ex.ctl[0])}</dd><dt>Influence</dt><dd>${esc(ex.fce[0])}</dd><dt>Process</dt><dd>${esc(ex.proc[0])}</dd></dl>`;
+}
+renderLoop();
+makeSort("sortLoop",{key:"loop",title:"You try it: sort the devices",
+  intro:"Put each card in the part of the loop it belongs to.",
+  zones:[{k:"sense",t:"Transmitter",v:"Measure"},{k:"ctl",t:"Controller",v:"Decide"},{k:"fce",t:"Final control",v:"Influence"},{k:"proc",t:"The process",v:"React"}],
+  rounds:[
+   {note:"Round 1: two plant loops.",cards:[
+    {id:"l1",t:"TT, temperature transmitter",sys:"Reactor",z:["sense"],w:"It measures the reactor temperature."},
+    {id:"l2",t:"TIC, temperature indicating controller",sys:"Reactor",z:["ctl"],w:"It compares temperature to setpoint and calculates the output."},
+    {id:"l3",t:"Steam valve on the reactor jacket",sys:"Reactor",z:["fce"],w:"It changes the steam flow, which directly changes the temperature."},
+    {id:"l4",t:"Temperature of the reactor contents",sys:"Reactor",z:["proc"],w:"This is the PV."},
+    {id:"l5",t:"LT, level transmitter",sys:"Tank",z:["sense"],w:"It measures the tank level."},
+    {id:"l6",t:"PLC running a PID instruction",sys:"Tank",z:["ctl"],w:"The program decides the output."},
+    {id:"l7",t:"Outlet control valve",sys:"Tank",z:["fce"],w:"It changes how fast the tank drains."},
+    {id:"l8",t:"Liquid level in the tank",sys:"Tank",z:["proc"],w:"This is the PV."}]},
+   {note:"Round 2: loops outside the plant.",cards:[
+    {id:"m1",t:"Wheel speed sensor",sys:"Car cruise control",z:["sense"],w:"It measures how fast the car is going."},
+    {id:"m2",t:"Cruise control module",sys:"Car cruise control",z:["ctl"],w:"It compares speed to the speed you set."},
+    {id:"m3",t:"Throttle",sys:"Car cruise control",z:["fce"],w:"It changes engine power, which changes speed."},
+    {id:"m4",t:"Vehicle speed",sys:"Car cruise control",z:["proc"],w:"This is the PV. Hills and wind are load changes."},
+    {id:"m5",t:"Pump motor on a variable-speed drive",sys:"Water pressure",z:["fce"],w:"A final control element does not have to be a valve."},
+    {id:"m6",t:"Water pressure in the line",sys:"Water pressure",z:["proc"],w:"This is the PV."}]}],
+  onDone:()=>markDone("loop")});
+
+/* ===== 5 CLASSIFY ===== */
+const clsOrder=["type","loc","func","sig"], clsLabel={type:"By type",loc:"By location",func:"By function",sig:"By signal"};
+const clsSeen=new Set(store.get("clsSeen",["type"]));
+function setCls(c){clsSeen.add(c);store.set("clsSeen",[...clsSeen]);
+  $$("#clsTabs .btn").forEach(x=>{x.setAttribute("aria-pressed",x.dataset.c===c);x.classList.toggle("seen",clsSeen.has(x.dataset.c));});
+  $$(".cls").forEach(el=>el.hidden=el.dataset.c!==c);updClsNext();}
+$$("#clsTabs .btn").forEach(b=>b.addEventListener("click",()=>setCls(b.dataset.c)));
+const oldNext=document.querySelector("#classify [data-next]"), clsNext=oldNext.cloneNode(true); oldNext.replaceWith(clsNext);
+function curCls(){return document.querySelector('#clsTabs .btn[aria-pressed="true"]').dataset.c;}
+function nextUnseen(){const i=clsOrder.indexOf(curCls());for(let k=1;k<clsOrder.length;k++){const c=clsOrder[(i+k)%clsOrder.length];if(!clsSeen.has(c))return c;}return null;}
+function updClsNext(){const n=nextUnseen(); clsNext.textContent=n?`Next: ${clsLabel[n]} →`:`Next: ${document.getElementById(clsNext.dataset.next).dataset.title} →`;}
+clsNext.addEventListener("click",()=>{const n=nextUnseen();
+  if(n){setCls(n);document.getElementById("clsTabs").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});}
+  else{const cur=document.getElementById("classify");cur.open=false;openSection(clsNext.dataset.next);}});
+setCls(curCls());
+/* ===== Read / Try it tabs ===== */
+function setRT(st,which){st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rt===which));
+  st.querySelectorAll(".rt").forEach(p=>p.hidden=p.dataset.rt!==which);
+  const nb=st.querySelector(".foot [data-next]"); if(!nb) return;
+  if(!nb.dataset.orig) nb.dataset.orig=nb.textContent;
+  nb.textContent=which==="read"?"Next: Try it →":nb.dataset.orig;}
+$$("details.station").forEach(st=>{
+  if(!st.querySelector(".rt-tabs")) return;
+  st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.addEventListener("click",()=>setRT(st,b.dataset.rt)));
+  st.querySelector(".foot").addEventListener("click",e=>{
+    const nb=e.target.closest("[data-next]"); if(!nb) return;
+    if(st.querySelector('.rt[data-rt="read"]').hidden) return;
+    e.stopPropagation(); e.preventDefault(); setRT(st,"try");
+    st.querySelector(".rt-tabs").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});},true);
+  setRT(st,"read");
+});
+$$("details.station").forEach(st=>st.addEventListener("toggle",()=>{ if(st.open){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}))); return; }
+  if(st.querySelector(".rt-tabs")) setRT(st,"read");
+  st.querySelectorAll(".tryopen").forEach(b=>{b.nextElementSibling.hidden=true;b.setAttribute("aria-expanded","false");b.textContent="✍ Ready? Try it ▸";b.classList.add("primary");});}));
+$$(".tryopen").forEach(b=>b.addEventListener("click",()=>{const act=b.nextElementSibling; const open=act.hidden; act.hidden=!open;
+  b.setAttribute("aria-expanded",open); b.textContent=open?"✍ Hide activity ▾":"✍ Ready? Try it ▸"; b.classList.toggle("primary",!open);}));
+
+const clsDone=store.get("clsDone",{});
+function clsMark(k){clsDone[k]=true;store.set("clsDone",clsDone);if(["type","loc","func","sig"].every(x=>clsDone[x]))markDone("classify");}
+makeMatch("matchUnits",{key:"units",leftLabel:"Measurement",rightLabel:"Common units",
+  items:[["Gauge pressure","","psig"],["Absolute pressure","","psia"],["Vacuum","","Inches of mercury vacuum (inHg vac)"],["Differential pressure","","Inches of water column (inH₂O) or psid"],["Level","","Inches, feet, or percent (%) of span"],["Flow rate","","Gallons per minute (gpm) or pounds per hour (pph)"],["Total flow","","Gallons, barrels, or pounds"],["Temperature","","°F or °C"],["Analytical","","pH, parts per million (ppm), or % concentration"]],
+  rounds:[[0,1,2,3,4],[5,6,7,8]],onDone:()=>clsMark("type")});
+makeSort("sortLoc",{key:"loc",title:"You try it: local or remote?",
+  zones:[{k:"loc",t:"Local",v:"At the process"},{k:"rem",t:"Remote",v:"Away from it"}],
+  rounds:[{cards:[
+    {id:"o1",t:"Pressure gauge on a pump discharge",z:["loc"],w:"Read right at the pump."},
+    {id:"o2",t:"Sight glass on a tank",z:["loc"],w:"You have to walk out to read it."},
+    {id:"o3",t:"Field-mounted pneumatic controller holding a tank level",z:["loc"],w:"Local, and still an automatic loop."},
+    {id:"o4",t:"Flyball governor on a diesel generator",z:["loc"],w:"A local mechanical loop with no signal at all."},
+    {id:"o5",t:"Digital readout on a transmitter's housing",z:["loc"],w:"The local display on a field device."},
+    {id:"o6",t:"Operator display in the control room",z:["rem"],w:"Remote: the reading arrived by signal."},
+    {id:"o7",t:"DCS controller in a rack room",z:["rem"],w:"Remote from the process it controls."},
+    {id:"o8",t:"Alarm annunciator panel in the control room",z:["rem"],w:"Remote alarms get the operator's attention away from the process."}]}],
+  onDone:()=>clsMark("loc")});
+makeMatch("matchFunc",{key:"func",leftLabel:"Tag letter",rightLabel:"Function",
+  items:[["E","","Primary element that senses the process"],["T","","Sends the measurement as a signal"],["I","","Shows the value right now"],["R","","Keeps values over time"],["C","","Compares PV to SP and sets the output"],["S","","Changes state at a set point"],["A","","Gets an operator's attention"],["V","","Final control element that acts on the process"]],
+  rounds:[[0,1,2,3],[4,5,6,7]],onDone:()=>clsMark("func")});
+const sigs=[
+  {t:"A 4–20 mA level transmitter reads 4 mA.",a:"ok",w:"Healthy: 4 mA is 0% of range. The tank is at the bottom of the calibrated range."},
+  {t:"A 4–20 mA pressure transmitter reads 12 mA.",a:"ok",w:"Healthy: 12 mA is 50% of range."},
+  {t:"A 4–20 mA flow transmitter reads 0 mA.",a:"bad",w:"Problem: 0 mA means no current at all. The loop is open: broken wire, failed transmitter, blown fuse, or power supply off."},
+  {t:"A 4–20 mA temperature transmitter reads 22 mA.",a:"bad",w:"Problem: above 20 mA usually means the process is over range, or the transmitter is driving its output high to signal a fault."},
+  {t:"A pneumatic transmitter's output reads 3 psi.",a:"ok",w:"Healthy: 3 psi is 0% on a 3–15 psi signal."},
+  {t:"A pneumatic transmitter's output reads 0 psi.",a:"bad",w:"Problem: the live zero is 3 psi. 0 psi means lost instrument air supply or a broken tube."}];
+const sigAns=store.get("sig",{});
+sigs.forEach((s,i)=>{
+  const d=document.createElement("div"); d.className="box sig";
+  d.innerHTML=`<p><b>${i+1}.</b> ${esc(s.t)}</p><div class="row" role="group" aria-label="Signal ${i+1}"><button class="btn" data-a="ok">Healthy</button><button class="btn" data-a="bad">Problem</button><span class="fb" aria-live="polite"></span></div><p class="why">${esc(s.w)}</p>`;
+  const answer=a=>{const fb=d.querySelector(".fb");d.classList.add("answered");d.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===a));
+    if(a===s.a){fb.className="fb ok";fb.textContent="Right.";}else{fb.className="fb no";fb.textContent="Not this time. Read why below.";}
+    sigAns[i]=a;store.set("sig",sigAns);if(sigs.every((x,j)=>sigAns[j]===x.a))clsMark("sig");};
+  d.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(b.dataset.a)));
+  $("#sigCheck").appendChild(d); if(sigAns[i]) answer(sigAns[i]);
+});
+
+/* ===== 6 TANK ===== */
+const tq=[{k:"vol",t:"Volume of the liquid",a:"up"},{k:"den",t:"Density of the liquid",a:"down"},{k:"lvl",t:"Actual liquid level",a:"up"},{k:"rdg",t:"Level reading from the pressure transmitter",a:"same"}];
+const tAns=store.get("tank",{});
+tq.forEach(x=>{const d=document.createElement("div");d.className="tq";d.dataset.k=x.k;
+  d.innerHTML=`<label for="tq_${x.k}">${esc(x.t)}</label><select id="tq_${x.k}"><option value="">Choose…</option><option value="up">Goes up</option><option value="down">Goes down</option><option value="same">Stays about the same</option></select>`;
+  const s=d.querySelector("select"); s.value=tAns[x.k]||""; s.addEventListener("change",()=>{tAns[x.k]=s.value;store.set("tank",tAns);d.classList.remove("ok","no");});
+  $("#tankQ").appendChild(d);});
+$("#tankCheck").addEventListener("click",()=>{
+  const fb=$("#tankFb"); if(tq.some(x=>!tAns[x.k])){fb.className="fb no";fb.textContent="Make all four predictions first.";return;}
+  let ok=0; tq.forEach(x=>{const d=$(`.tq[data-k="${x.k}"]`);const r=tAns[x.k]===x.a;if(r)ok++;d.classList.toggle("ok",r);d.classList.toggle("no",!r);});
+  fb.className="fb "+(ok===4?"ok":"no"); fb.textContent=`${ok} of 4 correct.`; $("#tankWhy").hidden=false; if(ok===4) markDone("vars");
+});
+
+/* ===== 7 TERMS ===== */
+makeMatch("matchTerms",{key:"terms",
+  items:[["Analog","","Signals represented by a continuously variable physical quantity"],["Batch process","","Production that works with a specific quantity of materials over a set time"],["Continuous process","","Production without interruption, continuously feeding raw materials in"],["Differential pressure","","The difference between two related pressure measurements"],
+         ["Digital","","Information expressed as a series of 0s and 1s"],["Discrete","","A signal with only two states, on or off"],["Distributed Control System","DCS","Control logic spread across multiple controllers throughout a facility"],["Endothermic","","A process that absorbs heat from its surroundings"],
+         ["Exothermic","","A process that releases heat to its surroundings"],["Flow","","A general term for the movement of a fluid"],["Flow rate","","How much fluid passes a point per unit of time"],["Pressure","","Force applied to a unit of area"],
+         ["Process variable","PV","A measured value that is being monitored or controlled"],["Reactor","","A robust vessel where ingredients react under controlled temperature and pressure"],["Temperature","","Related to the average kinetic energy of the molecules in a substance"],["Total flow","","The quantity of fluid that has moved past a point over a period of time"]],
+  rounds:[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15]],onDone:()=>markDone("terms")});
+
+/* ===== 8 QUIZ ===== */
+const Q=[
+  {q:"Which of these is NOT a reason plants monitor process variables?",o:["Protect people, equipment, and the environment","Ensure products conform to specifications","Reduce waste and cost","Eliminate the need for operators"],a:3,w:"Instruments help operators; they do not replace them. The other three are the three reasons we measure."},
+  {q:"Gasoline from a refinery is made by what kind of process?",o:["Batch","Continuous"],a:1,w:"Refineries run around the clock: raw material in, product out, without stopping."},
+  {q:"In an exothermic process, what must the control system usually do with heat?",o:["Add heat","Remove heat","Nothing; heat does not matter"],a:1,w:"An exothermic process releases heat, which usually has to be removed to keep the temperature at setpoint."},
+  {q:"Which part of a control loop decides?",o:["Transmitter","Controller","Final control element","The process"],a:1,w:"The controller compares the PV to the SP and calculates the output."},
+  {q:"In this course, MV (manipulated variable) refers to:",o:["The measured value from the transmitter","The setpoint","The controller output sent to the final control element","The alarm limit"],a:2,w:"MV is what the controller sends to the final control element."},
+  {q:"In an Allen-Bradley PIDE instruction in Studio 5000, CV is:",o:["The controlled variable (the PV)","The control variable (the controller output)","The calibration value","The current value of the setpoint"],a:1,w:"In Allen-Bradley's PID instructions, CV is the output. Other sources use CV for the controlled variable (the PV), so always check whose documentation you are reading."},
+  {q:"Which of these is a local automatic control loop?",o:["An operator display in the control room","A field-mounted pneumatic controller holding a tank level","A historian trend","A DCS controller in a rack room"],a:1,w:"It sits at the process and controls automatically, with no control room involved."},
+  {q:"In the tag LT, what does the T tell you?",o:["The variable is temperature","The instrument transmits a signal","The instrument is a totalizer","The instrument is a trip switch"],a:1,w:"The first letter is the variable (L = level). The letters after it say what the instrument does: T = transmit."},
+  {q:"A 4–20 mA transmitter reads 0 mA. What is most likely?",o:["The process is at 0%","The process is at 100%","The loop is open: broken wire, failed transmitter, or no power","The transmitter is in calibration mode"],a:2,w:"4 mA is 0% of range. 0 mA means no current is flowing at all."},
+  {q:"A tank of liquid warms up and expands. What does a pressure-based level transmitter at the bottom read?",o:["Much higher level","Much lower level","About the same level","Zero"],a:2,w:"The mass did not change, so the pressure at the bottom stays about the same, even though the actual level rose."}
+];
+const qAns=store.get("quiz",{});
+function renderQuiz(){const f=$("#quizForm");f.innerHTML="";
+  Q.forEach((it,i)=>{const d=document.createElement("div");d.className="box qitem";d.id="q"+i;
+    d.innerHTML=`<fieldset><legend>${i+1}. ${esc(it.q)}</legend>${it.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${qAns[i]===j?"checked":""}><span>${esc(o)}</span></label>`).join("")}</fieldset><p class="why">${esc(it.w)}</p>`;
+    d.querySelectorAll("input").forEach(r=>r.addEventListener("change",()=>{qAns[i]=+r.value;store.set("quiz",qAns);}));f.appendChild(d);});}
+renderQuiz();
+$("#quizForm").addEventListener("submit",e=>e.preventDefault());
+$("#quizCheck").addEventListener("click",()=>{let score=0,blank=0;
+  Q.forEach((it,i)=>{const d=$("#q"+i),sel=d.querySelector("input:checked");d.classList.add("checked");
+    d.querySelectorAll("label").forEach((l,j)=>{l.classList.remove("right","wrong");if(j===it.a)l.classList.add("right");});
+    if(!sel){blank++;return;} if(+sel.value===it.a)score++;else sel.closest("label").classList.add("wrong");});
+  $("#quizScore").textContent=`${score} / ${Q.length}${blank?` (${blank} blank)`:""}`; if(score>=8)markDone("quiz");});
+$("#quizReset").addEventListener("click",()=>{Object.keys(qAns).forEach(k=>delete qAns[k]);store.set("quiz",qAns);renderQuiz();$("#quizScore").textContent="";});
+const ta=$("#reflect");ta.value=store.get("reflect","");ta.addEventListener("input",()=>store.set("reflect",ta.value));
+$("#copyReflect").addEventListener("click",async()=>{const m=$("#copyMsg");try{await navigator.clipboard.writeText(ta.value);m.className="fb ok";m.textContent="Copied.";}catch(e){ta.select();m.className="fb no";m.textContent="Copy was blocked. Your text is selected: press Ctrl+C (or ⌘+C).";}});
+
+if(location.hash) openSection(location.hash.slice(1));
+})();
+
+</script>
+</body>
+</html>
