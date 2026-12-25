@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3 Deeper Dig: Pressure Transmitters and Systems</title>
+<style>
+/* Plan: match the IET 1113 "softened" Canvas homepage. Navy band header with gold eyebrow,
+   white card with gold top rule, Arial throughout, gold underline headings, grey callouts.
+   Layout: one accordion section per station; Next button at the bottom of each. */
+:root{
+  --navy:#041E41;
+  --gold:#FFB819;
+  --ink:#1B1B1B;
+  --text2:#2E3A47;
+  --muted:#4A5868;
+  --line:#DDE2E7;
+  --line2:#C1C6C8;
+  --panel:#F3F5F7;
+  --alt:#FAFBFC;
+  --slate:#3D5A80;
+  --good:#1D7A46;
+  --good-bg:#E7F4EC;
+  --bad:#B3261E;
+  --bad-bg:#FBEAE8;
+  --pv:#1D63C4;
+  --sp:#C62F2A;
+  --out:#7438B5;
+  --water:#5B9BD5;
+  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#FFFFFF;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;padding:24px 16px}
+p{margin:0}
+a{color:var(--navy);font-weight:bold}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.label{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- card + header ---------- */
+.card{max-width:1100px;margin:0 auto;border:1px solid var(--line);border-top:4px solid var(--gold);background:#FFFFFF}
+.band{background:var(--navy);padding:18px 24px 20px}
+.band .eyebrow{color:var(--gold);font-size:.8em;letter-spacing:.06em;margin:0 0 6px}
+.band h1{color:#FFFFFF;margin:0;font-size:clamp(1.3em,2.4vw,1.85em);line-height:1.15;text-wrap:balance}
+.intro{padding:18px 24px 6px;display:grid;gap:14px}
+.intro .lede{font-size:1.1em;color:var(--text2);max-width:70ch}
+.srcline{font-size:.85em;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px}
+.meta div{border-top:2px solid var(--gold);padding-top:6px;min-width:150px}
+.meta strong{color:var(--navy);display:block;line-height:1.35}
+
+/* ---------- progress ---------- */
+.progwrap{display:flex;align-items:center;gap:12px;font-size:.9em;color:var(--muted)}
+.bar{width:180px;height:8px;background:var(--panel);border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--gold);width:0}
+.acc-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- panels ---------- */
+.panels{padding:8px 24px 24px}
+details.station{border:1px solid var(--line2);border-left:4px solid var(--navy);background:#FFFFFF;margin-top:10px}
+details.station[open]{border-left-color:var(--gold)}
+details.station > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--panel)}
+details.station > summary::-webkit-details-marker{display:none}
+details.station > summary:hover{background:#E9EDF1}
+details.station[open] > summary{background:var(--navy)}
+details.station[open] > summary h2{color:#FFFFFF}
+summary .sn{font-size:.85em;font-weight:bold;color:var(--muted);min-width:1.8em}
+details.station[open] > summary .sn{color:var(--gold)}
+summary h2{border-bottom:none !important;padding-bottom:0 !important;font-size:1.2em !important;flex:1}
+summary .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;color:transparent;flex:none;background:#FFFFFF}
+details.station.done > summary .ck{background:var(--good);border-color:var(--good);color:#FFFFFF}
+summary .chev{width:10px;height:10px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg);margin:0 4px 4px;flex:none;transition:transform .15s}
+details.station[open] > summary .chev{border-color:#FFFFFF;transform:rotate(225deg);margin:4px 4px 0}
+.st-body{display:grid;gap:18px;padding:18px 20px 20px}
+h2{font-size:1.45em;color:var(--navy);margin:0;display:inline-block;border-bottom:3px solid var(--gold);padding-bottom:4px;justify-self:start}
+h3{font-size:1.15em;color:var(--navy);margin:0}
+.prose{max-width:72ch;display:grid;gap:10px}
+.box{background:#FFFFFF;border:1px solid var(--line);padding:18px 20px}
+.box.alt{background:var(--alt)}
+.callout{background:var(--panel);border-left:4px solid var(--gold);padding:14px 20px;max-width:80ch}
+.callout strong{color:var(--navy)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.done-row{display:flex;align-items:center;gap:10px;font-size:.95em;color:var(--muted)}
+.done-row input{width:20px;height:20px;accent-color:var(--good)}
+.pn{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{border:1px solid var(--line2);background:#FFFFFF;color:var(--navy);border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:bold;font-size:.95em;line-height:1.2}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.primary:hover{border-color:var(--navy)}
+.btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{font-weight:bold;min-height:1.5em}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.fb.ok::before{content:"✓ "} .fb.no::before{content:"✗ "}
+
+/* ---------- 1 loop ---------- */
+.loop-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.loop-svg{width:100%;height:auto;display:block}
+.loop-svg .blk{cursor:pointer}
+.loop-svg .blk rect{fill:var(--panel);stroke:var(--navy);stroke-width:2}
+.loop-svg .blk.sel rect{fill:var(--gold)}
+.loop-svg .blk text{fill:var(--navy);font-family:var(--font);font-weight:bold;font-size:17px}
+.loop-svg .verb{fill:var(--muted);font-family:var(--font);font-size:12px;letter-spacing:.04em}
+.loop-svg .arrow{stroke:var(--navy);stroke-width:2;fill:none}
+.loop-svg .ah{fill:var(--navy)}
+.loop-box{padding:0}
+.loop-box .loop-wrap{padding:18px 20px}
+.ex-tabs{display:flex;border-bottom:1px solid var(--line2);background:var(--panel)}
+.ex-tabs .btn{flex:1;border:none;border-right:1px solid var(--line2);border-radius:0;background:transparent;padding:12px 10px;font-size:.92em;box-shadow:inset 0 -4px 0 transparent}
+.ex-tabs .btn:last-child{border-right:none}
+.ex-tabs .btn:hover{background:#FFFFFF}
+.ex-tabs .btn[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;box-shadow:inset 0 -4px 0 var(--gold)}
+.blk-info{display:grid;gap:10px}
+.blk-info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.95em;border-top:1px solid var(--line);padding-top:10px}
+.blk-info dt{font-weight:bold;color:var(--navy)}
+.blk-info dd{margin:0}
+
+/* ---------- 1b sort ---------- */
+.sort{display:grid;gap:14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line2);background:var(--alt)}
+.pool.empty::before{content:"All cards placed. Press Check my sort.";color:var(--muted);font-size:.9em;align-self:center}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zone{border:2px solid var(--line2);background:#FFFFFF;display:grid;align-content:start;gap:8px;padding:0 0 10px;min-height:150px;cursor:pointer}
+.zone.armed{border-color:var(--gold);background:#FFFBEF}
+.zone.over{border-color:var(--navy);background:#FFF6DD}
+.zone-head{all:unset;box-sizing:border-box;display:block;background:var(--navy);color:#FFFFFF;font-weight:bold;padding:8px 10px;cursor:pointer;font-size:.95em}
+.zone-head .vb{display:block;color:var(--gold);font-size:.72em;letter-spacing:.06em;text-transform:uppercase}
+.zone-head:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.zone-cards{display:grid;gap:6px;padding:0 8px}
+.scard{border:1px solid var(--line2);background:#FFFFFF;color:var(--ink);border-radius:4px;padding:7px 10px;text-align:left;cursor:grab;font-size:.9em;line-height:1.3;display:grid;gap:2px}
+.scard:hover{border-color:var(--navy)}
+.scard .sys{font-size:.78em;color:var(--muted)}
+.scard.sel{background:#FFF6DD;border:2px solid var(--gold);padding:6px 9px}
+.scard.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.scard.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.scard .mk{font-weight:bold;margin-right:4px}
+.scard .mk.ok{color:var(--good)}
+.scard .mk.no{color:var(--bad)}
+.scard .why{font-size:.82em;color:var(--text2);display:none}
+.scard.wrong .why,.scard.right.note .why{display:block}
+.scard.dragging{opacity:.4}
+
+/* ---------- 2 matching ---------- */
+.match-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.scoreboard{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border-top:2px solid var(--gold);padding:4px 10px 0 0;min-width:96px}
+.stat strong{display:block;color:var(--navy);font-size:1.2em}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1.1em;-webkit-text-stroke:.5px #8a6200}
+.match-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line2);background:#FFFFFF;padding:10px 12px;border-radius:4px;cursor:pointer;min-height:48px}
+.mitem:hover{border-color:var(--navy)}
+.mitem .tag{min-width:30px;height:30px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;font-weight:bold;color:var(--navy);font-size:.85em;background:#FFFFFF}
+.mitem .t{font-weight:bold;color:var(--navy)}
+.mitem .sub{display:block;font-size:.82em;color:var(--muted);font-weight:normal;margin-top:2px}
+.mitem .d{font-size:.93em;line-height:1.4}
+.mitem.sel{background:#FFF6DD;border:2px solid var(--gold);padding:9px 11px}
+.mitem.paired{background:var(--panel)}
+.mitem.right{background:var(--good-bg);border-color:var(--good);cursor:default}
+.mitem.right .tag{border-color:var(--good);background:var(--good);color:#FFFFFF}
+.mitem.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mitem.wrong .tag{border-color:var(--bad);color:var(--bad)}
+.banner{background:var(--navy);color:#FFFFFF;padding:12px 18px;border-radius:4px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner .stars{font-size:1.4em}
+.banner[hidden]{display:none}
+
+/* ---------- 3 scaling ---------- */
+.scale-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.field{display:grid;gap:4px;font-size:.9em}
+.field label{font-weight:bold;color:var(--navy)}
+.field input,.field select{padding:7px 9px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.gauge{display:grid;gap:4px}
+.gauge .lbl{display:flex;justify-content:space-between;font-size:.85em;color:var(--muted)}
+.gauge .track{height:24px;border:1px solid var(--line2);background:var(--panel);position:relative;overflow:hidden}
+.gauge .fill{position:absolute;inset:0 auto 0 0;width:50%}
+.gauge.pvg .fill{background:var(--slate)}
+.gauge.sig .fill{background:var(--gold)}
+.big{font-size:1.8em;font-weight:bold;color:var(--navy);font-variant-numeric:tabular-nums}
+.formula{font-family:Consolas,"Courier New",monospace;font-size:.85em;background:var(--panel);border:1px dashed var(--line2);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+table.std{border-collapse:collapse;width:100%;max-width:640px;border:1px solid var(--line2);font-size:.95em}
+table.std th{background:var(--panel);color:var(--navy);padding:8px 12px;text-align:left;border-bottom:2px solid var(--gold)}
+table.std td{padding:8px 12px;border-top:1px solid var(--line)}
+table.std tr:nth-child(even) td{background:#F5F7FA}
+table.std .r{text-align:right;font-variant-numeric:tabular-nums}
+.practice input{width:9em;padding:7px 9px;border:1px solid var(--line2);border-radius:4px}
+
+/* ---------- 4 boiler ---------- */
+.sim{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.sim-left{display:grid;gap:12px;align-content:start}
+.drum-svg{width:100%;height:auto;display:block}
+.sim-right{display:grid;gap:12px;min-width:0}
+#trend{width:100%;height:240px;display:block;background:var(--alt);border:1px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid}
+.lg-sp i{border-color:var(--sp);border-top-style:dashed}
+.lg-pv i{border-color:var(--pv)}
+.lg-out i{border-color:var(--out);border-top-width:2px}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ro{border-top:2px solid var(--gold);background:var(--panel);padding:6px 10px}
+.ro .v{font-size:1.15em;font-weight:bold;font-variant-numeric:tabular-nums}
+.ro.pv .v{color:var(--pv)} .ro.out .v{color:var(--out)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ctl{display:grid;gap:4px;font-size:.88em}
+.ctl label{font-weight:bold;color:var(--navy);display:flex;justify-content:space-between;gap:8px}
+.ctl label .num{font-weight:normal;color:var(--ink)}
+.lamps{display:flex;gap:8px}
+.lamp{flex:1;text-align:center;font-size:.8em;font-weight:bold;border:1px solid var(--line2);padding:5px 4px;background:var(--panel);color:var(--muted)}
+.lamp.on{background:var(--bad);color:#FFFFFF;border-color:var(--bad)}
+.challenges{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.challenges li{display:flex;gap:10px;align-items:flex-start;font-size:.95em;padding:8px 0;border-bottom:1px solid var(--line)}
+.challenges input{margin-top:3px;width:18px;height:18px;accent-color:var(--good);flex:none}
+
+/* ---------- 5 action ---------- */
+.scn{display:grid;gap:10px}
+.scn .steps{display:none;margin:0;padding-left:1.3em;font-size:.95em}
+.scn.answered .steps{display:block}
+
+/* ---------- 6 tags ---------- */
+.tag-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.tag-input{font-size:1.6em;font-weight:bold;text-transform:uppercase;width:100%;padding:8px 12px;border:2px solid var(--navy);border-radius:4px;letter-spacing:.08em;color:var(--navy)}
+.bubble-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bubble{width:92px;height:92px;border-radius:50%;border:3px solid var(--navy);display:grid;place-items:center;font-weight:bold;font-size:1.3em;color:var(--navy);background:#FFFFFF;flex:none}
+.decode{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.decode li{display:grid;grid-template-columns:2.8em 1fr;gap:8px;align-items:baseline}
+.decode .L{font-weight:bold;background:var(--navy);color:#FFFFFF;text-align:center;border-radius:4px;padding:1px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.85em;font-weight:bold;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--navy);cursor:pointer}
+.chip:hover{border-color:var(--navy)}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:.92em}
+
+/* ---------- 7 signals ---------- */
+.sigtypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sigtype{display:grid;gap:8px;align-content:start}
+.sigtype svg{width:100%;height:28px;display:block}
+.sigtype svg line,.sigtype svg path{stroke:var(--navy);stroke-width:2;fill:none}
+.sigtype svg .hollow{fill:#FFFFFF}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.9em}
+
+/* ---------- 8 trends ---------- */
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trend-card{display:grid;gap:8px;align-content:start}
+.trend-card svg{width:100%;height:auto;display:block;background:var(--alt);border:1px solid var(--line)}
+.trend-card select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+
+/* ---------- 9 alarms ---------- */
+.annun-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.annun{background:#2A3138;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:4px solid #444D55}
+.win{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-weight:bold;font-size:.85em;line-height:1.1;padding:6px;background:#DFE3E6;color:#5F6B74;border:1px solid #111;text-transform:uppercase}
+.win.lit{background:#FFCF3F;color:#2A1D00;box-shadow:0 0 14px rgba(255,207,63,.7)}
+.win.flash{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%{background:#FFCF3F;color:#2A1D00}50%{background:#DFE3E6;color:#5F6B74}}
+.win .st{display:block;font-size:.72em;margin-top:3px;letter-spacing:.04em}
+.state-key{display:grid;gap:6px;font-size:.92em}
+.state-key > div{display:flex;gap:10px;align-items:center}
+.sw{width:30px;height:22px;border:1px solid #111;flex:none}
+.sw.off{background:#DFE3E6}.sw.solid{background:#FFCF3F}.sw.blink{background:repeating-linear-gradient(45deg,#FFCF3F 0 5px,#DFE3E6 5px 10px)}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc .box{display:grid;gap:8px;align-content:start}
+.func{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);font-size:.92em}
+.func .s{font-weight:bold}
+.func.lost{border-color:var(--bad)} .func.lost .s{color:var(--bad)}
+.func.okk .s{color:var(--good)}
+
+/* ---------- 10 quiz ---------- */
+.quiz{display:grid;gap:12px}
+.qitem fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+.qitem legend{font-weight:bold;color:var(--navy);margin-bottom:8px;padding:0}
+.qitem label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);background:#FFFFFF;cursor:pointer}
+.qitem label.right{border-color:var(--good);background:var(--good-bg)}
+.qitem label.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.qitem input{margin-top:4px;accent-color:var(--navy)}
+.qitem .why{font-size:.93em;color:var(--muted);display:none;margin-top:8px}
+.qitem.checked .why{display:block}
+.score{font-size:1.5em;font-weight:bold;color:var(--navy)}
+textarea{width:100%;min-height:140px;padding:10px 12px;border:1px solid var(--line2);border-radius:4px;line-height:1.5}
+
+footer{padding:14px 24px 20px;color:var(--muted);font-size:.85em;border-top:1px solid var(--line);background:var(--panel)}
+
+@media (max-width:820px){
+  body{padding:0}
+  .card{border-left:none;border-right:none}
+  .band,.intro,.panels,footer{padding-left:16px;padding-right:16px}
+  .st-body{padding:14px 14px 16px}
+  details.station > summary{padding:12px 14px}
+  .zones{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ex-tabs{flex-wrap:wrap}
+  .ex-tabs .btn{flex:1 1 50%;border-bottom:1px solid var(--line2)}
+  .loop-wrap,.scale-grid,.sim,.tag-grid,.annun-wrap,.cc,.sigtypes,.letters,.match-grid,.trends,.controls{grid-template-columns:minmax(0,1fr)}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sim-left{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  summary .chev{transition:none}
+  .win.flash{animation:none;background:repeating-linear-gradient(45deg,#FFCF3F 0 8px,#DFE3E6 8px 16px);color:#2A1D00}
+}
+
+/* ---------- Week 1 additions ---------- */
+.tl{display:grid;gap:8px;border-left:3px solid var(--gold);padding-left:16px;max-width:80ch}
+.tl-item{font-size:.95em;line-height:1.5}
+.tl-era{display:block;color:var(--muted);font-size:.78em;letter-spacing:.06em;text-transform:uppercase;font-weight:bold}
+.zones.auto{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.sub-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.cls{display:grid;gap:14px}
+.cls[hidden]{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);padding:12px 14px;font-size:.92em;line-height:1.4;color:var(--text2)}
+.fcard b{color:var(--navy)}
+.fcard .cap{float:left;font-family:Cambria,Georgia,"Times New Roman",serif;font-size:2.6em;line-height:.85;color:#BE7A1A;font-weight:bold;margin:2px 10px 0 0}
+.fcard .cap.sm{font-size:1.7em;line-height:1.1}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tq:last-child{border-bottom:none}
+.tq select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+.tq.ok select{border-color:var(--good);background:var(--good-bg)}
+.tq.no select{border-color:var(--bad);background:var(--bad-bg)}
+.sig{display:grid;gap:8px}
+.sig .why{display:none;font-size:.93em;color:var(--text2)}
+.sig.answered .why{display:block}
+@media (max-width:820px){.tq{grid-template-columns:minmax(0,1fr)}}
+#clsTabs .btn.seen::after{content:" \2713";}
+
+.rt-tabs{margin:2px 0 14px}
+.rt[hidden],.tryact[hidden]{display:none}
+.tryfold{margin-top:14px}
+details.station{scroll-margin-top:8px}
+.tryfold .tryact{margin-top:12px}
+
+/* ---------- Week 3 additions ---------- */
+.formula{white-space:pre-wrap;overflow-wrap:anywhere}
+.callout.warn{border-left-color:var(--bad);background:var(--bad-bg)}
+.callout.warn strong{color:var(--bad)}
+.fig-svg{width:100%;height:auto;display:block;max-width:640px}
+.fig-svg .ft,.trap-svg .ft{font-family:var(--font);font-size:13px;fill:var(--ink)}
+.fig-svg .ft.b,.trap-svg .ft.b{font-weight:bold;fill:var(--navy)}
+.fig-svg .ft.lcd{font-size:17px;font-weight:bold}
+.trap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.trap-card{border:1px solid var(--line);background:#FFFFFF;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.trap-card h3{font-size:1.05em;color:var(--navy);margin:0}
+.trap-card p{font-size:.92em;line-height:1.45;color:var(--text2)}
+.trap-svg{width:100%;height:auto;display:block;background:var(--alt);border:1px solid var(--line)}
+.hk{display:grid;gap:8px}
+.hk-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.hk-row label{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--navy)}
+.hk select{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF;font-weight:normal;color:var(--ink)}
+.hk.ok select{border-color:var(--good);background:var(--good-bg)}
+.hk.no select{border-color:var(--bad);background:var(--bad-bg)}
+.hk .why{font-size:.93em;color:var(--text2)}
+.mf-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.mf-side{display:grid;gap:10px}
+.mf-steps{margin:0;padding-left:1.3em;display:grid;gap:4px;color:var(--muted)}
+.mf-steps li.did{color:var(--good);font-weight:bold}
+#mfSvg{max-width:none;background:#FFFFFF;border:1px solid var(--line)}
+#mfSvg .valve{cursor:pointer}
+#mfSvg .valve:focus{outline:none}
+#mfSvg .valve:focus-visible circle{stroke:var(--gold);stroke-width:4}
+#mfSvg .valve:hover polygon{stroke:var(--gold)}
+#hkSvg{max-width:none;background:#FFFFFF;border:1px solid var(--line)}
+#hkSvg .hk-port,#hkSvg .hk-end,#trSvg .hk-end,#trSvg .tr-pick{cursor:pointer}
+#trSvg .hk-end:focus,#trSvg .tr-pick:focus{outline:none}
+#trSvg .hk-end:focus-visible circle,#trSvg .tr-pick:focus-visible rect{stroke:var(--gold);stroke-width:4}
+#hkSvg .hk-port:focus,#hkSvg .hk-end:focus{outline:none}
+#hkSvg .hk-port:focus-visible circle,#hkSvg .hk-end:focus-visible circle{stroke:var(--gold);stroke-width:4}
+#hkSvg .hk-end.armed circle{fill:#FFF6DD;stroke:var(--gold);stroke-width:3.5}
+#hkSvg .hk-end:hover circle{fill:#FFF6DD}
+.hk-sel{padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:#FFFFFF}
+.hk-lab{display:flex;gap:8px;align-items:center;font-weight:bold;color:var(--navy)}
+.hk-task{font-size:1.05em;max-width:72ch}
+.hk-why{font-size:.95em;color:var(--text2);max-width:72ch}
+@media (max-width:820px){.mf-wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="band">
+    <p class="eyebrow">INSTRUMENTATION AND CONTROLS TECHNOLOGY &middot; ROBOTICS AND AUTOMATED MANUFACTURING &middot; IET 1113 &middot; WEEK 3 STUDY PAGE</p>
+    <h1>Week 3 Deeper Dig: Pressure Transmitters and Systems</h1>
+  </div>
+  <div class="intro">
+    <p class="lede">This page follows the two Week 3 lectures, <i>Pressure Transmitters</i> and <i>Pressure Systems and Installation</i>, and goes deeper. There's some math in Stations 5 and 7, so keep a calculator handy. Every practice problem shows its work when you ask.</p>
+    <p style="max-width:72ch;margin-top:8px">Station 1 is reading only. Every other station has something to try, and finishing it checks the station off.</p>
+    <p class="srcline">Based in part on Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Chapters 2, 8, and 19. Full credit at the bottom of the page.</p>
+    <div class="meta">
+      <div><span class="label">Time</span><strong>About 75–90 minutes</strong></div>
+      <div><span class="label">Order</span><strong>Any station, any order</strong></div>
+      <div><span class="label">Progress</span><strong>Saves in this browser</strong></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="progwrap" aria-live="polite"><span id="progText">0 of 9 done</span><div class="bar" aria-hidden="true"><span id="progBar"></span></div></div>
+    </div>
+
+    <!-- 1 BEFORE -->
+    <details class="station" id="before" data-title="Before the transmitter">
+      <summary><span class="sn">01</span><h2>Before the transmitter</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>This station is reading only. Lecture 3 started the story in 1948. Here is what came before, and where the strain gauge came from. When you've read it, check it done at the bottom.</p></div>
+        <div class="tl">
+          <div class="tl-item"><span class="tl-era">Before control rooms</span><b>The operator was most of the control system.</b> He walked the unit, read gauges and sight glasses, and turned valves by hand. A reading lived on the dial, and only the person standing in front of it saw it. A few automatic controls already existed, such as Watt's flyball governor (1788), which held a steam engine's speed with no one touching it.</div>
+          <div class="tl-item"><span class="tl-era">Late 1800s to 1920s</span><b>Recorders.</b> Bourdon-tube recorders, from makers such as Bristol and Foxboro, drew pressure on a round paper chart with an ink pen. Now the night shift's readings were on paper in the morning. There was still no signal: the process itself was piped all the way to the recorder, whether it sat out in the unit or on a control panel. And a recorder only recorded: operators still read the chart and turned the valves by hand.</div>
+          <div class="tl-item"><span class="tl-era">1931</span><b>Air takes over.</b> Foxboro's Stabilog was the first controller to add reset (integral) action to proportional control; derivative followed in 1939. By the 1940s, pneumatic transmitters and controllers on 3–15 psi air were standard in oil, gas, and chemical plants. Air could carry a signal a few hundred feet, so instruments started moving into control rooms. Operators could position valves from there too, with an air signal, instead of walking out to turn them by hand.</div>
+          <div class="tl-item"><span class="tl-era">1948</span><b>The d/p Cell.</b> Foxboro's force-balance DP transmitter, the one in Lecture 3, was not the first pneumatic transmitter, but it was the famous one. "DP cell" started as Foxboro's trademark. It became everyone's word for a DP transmitter, the way Vise-Grip became everyone's word for locking pliers.</div>
+          <div class="tl-item"><span class="tl-era">1950s to 1970s</span><b>Electronics.</b> Early electronic transmitters, including electronic force-balance designs, sent 10–50 mA. The industry later settled on 4–20 mA, the signal you learned in Week 1.</div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Where the strain gauge came from</h3>
+          <div class="prose">
+            <p><b>1856:</b> Lord Kelvin found that a wire's resistance changes when you stretch it.</p>
+            <p><b>1938:</b> Two men invented the bonded wire strain gauge separately: Edward Simmons at Caltech and Arthur Ruge at MIT. A fine wire glued to a part stretches with it, so its resistance shows how much the part bends.</p>
+            <p><b>1960s:</b> Engineers learned to build strain gauges right into silicon. H. W. Keller developed an early integrated silicon pressure cell at Honeywell.</p>
+            <p><b>1983:</b> Honeywell's ST 3000, the first smart transmitter, put a silicon strain gauge sensor in a plant transmitter.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Technician's view:</strong> you may work on every one of these generations. Pneumatic loops still run in older units, chart recorders still hang on some boilers, and smart transmitters go in new ones. The job hasn't changed: sense pressure, send a signal someone can use.</div>
+      </div>
+    </details>
+
+    <!-- 2 INSIDE -->
+    <details class="station" id="inside" data-title="Inside the transmitter">
+      <summary><span class="sn">02</span><h2>Inside the transmitter</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose"><p>The lecture covered what each sensor does. This station opens the box a little further: the bridge math from the strain gauge video, why a DP transmitter ignores line pressure, and why every sensor needs its electronics.</p></div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">The bridge, by the numbers</h3>
+          <div class="prose">
+            <p>A Wheatstone bridge is two voltage dividers side by side, the same dividers from DC theory. On the left, two equal resistors split the supply in half. On the right, a fixed resistor R sits on top and the strain gauge (R + ΔR) on the bottom.</p>
+          </div>
+          <div style="margin-top:12px"><svg viewBox="0 24 560 276" class="fig-svg" role="img" aria-label="Wheatstone bridge: two voltage dividers side by side, with the strain gauge in one leg and a voltmeter between the middle points">
+<g stroke="#041E41" stroke-width="2.5" fill="none">
+<polyline points="70,128 70,40 400,40 400,58"/><polyline points="220,40 220,58"/>
+<polyline points="70,152 70,262 400,262 400,242"/><polyline points="220,262 220,242"/>
+<line x1="220" y1="122" x2="220" y2="178"/><line x1="400" y1="122" x2="400" y2="178"/>
+<line x1="220" y1="150" x2="283" y2="150"/><line x1="337" y1="150" x2="400" y2="150"/>
+</g>
+<line x1="52" y1="128" x2="88" y2="128" stroke="#041E41" stroke-width="3"/>
+<line x1="60" y1="140" x2="80" y2="140" stroke="#041E41" stroke-width="3"/>
+<line x1="52" y1="152" x2="88" y2="152" stroke="#041E41" stroke-width="3" opacity="0"/>
+<line x1="70" y1="140" x2="70" y2="152" stroke="#041E41" stroke-width="2.5"/>
+<text x="40" y="124" text-anchor="end" class="ft b">+</text><text x="40" y="146" text-anchor="end" class="ft b">Vs</text><text x="40" y="164" text-anchor="end" class="ft">5 V</text>
+<polyline points="220,58 220,70 229,73.3 211,80.0 229,86.7 211,93.3 229,100.0 211,106.7 220,110 220,122" fill="none" stroke="#041E41" stroke-width="2.5" stroke-linejoin="round"/><polyline points="220,178 220,190 229,193.3 211,200.0 229,206.7 211,213.3 229,220.0 211,226.7 220,230 220,242" fill="none" stroke="#041E41" stroke-width="2.5" stroke-linejoin="round"/><polyline points="400,58 400,70 409,73.3 391,80.0 409,86.7 391,93.3 409,100.0 391,106.7 400,110 400,122" fill="none" stroke="#041E41" stroke-width="2.5" stroke-linejoin="round"/><polyline points="400,178 400,190 409,193.3 391,200.0 409,206.7 391,213.3 409,220.0 391,226.7 400,230 400,242" fill="none" stroke="#C9A227" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="236" y="95" text-anchor="start" class="ft">R</text><text x="204" y="215" text-anchor="end" class="ft">R</text><text x="416" y="95" text-anchor="start" class="ft">R</text>
+<text x="416" y="207" text-anchor="start" class="ft b">Strain gauge</text><text x="416" y="224" text-anchor="start" class="ft">R + ΔR</text>
+<circle cx="220" cy="150" r="4.5" fill="#041E41"/><circle cx="400" cy="150" r="4.5" fill="#041E41"/>
+<text x="206" y="146" text-anchor="end" class="ft b">a</text><text x="414" y="146" text-anchor="start" class="ft b">b</text>
+<circle cx="310" cy="150" r="26" fill="#FFFFFF" stroke="#041E41" stroke-width="2.5"/><text x="310" y="156" text-anchor="middle" class="ft b">V</text>
+<text x="310" y="196" text-anchor="middle" class="ft b">Vout = Vb − Va</text>
+<text x="310" y="214" text-anchor="middle" class="ft">0 V when balanced</text>
+<text x="140" y="290" text-anchor="middle" class="ft">Left divider: Va = Vs ÷ 2</text><text x="430" y="290" text-anchor="middle" class="ft">Right divider: Vb rises as the gauge stretches</text>
+</svg></div>
+          <div class="formula" style="white-space:pre-line;margin-top:10px">Left side:  Va = Vs ÷ 2
+Right side: Vb = Vs × (R + ΔR) ÷ (2R + ΔR)
+Output:     Vout = Vb − Va</div>
+          <div class="prose" style="margin-top:10px">
+            <p><b>Example:</b> a 5 V supply and 120 Ω resistors. The gauge stretches from 120 Ω to 120.5 Ω, a change of less than half a percent.</p>
+            <p>Vb = 5 V × 120.5 Ω ÷ 240.5 Ω = 2.5052 V. Va = 2.5000 V. Vout = 0.0052 V, about 5.2 mV.</p>
+            <p>That's why the electronics amplify: a strain gauge's whole range is only a few millivolts.</p>
+            <p><b>Balancing the bridge.</b> In the video, the real resistors didn't match, so the bridge read about −127 mV with the beam at rest. Turning a potentiometer brought it to about −3.4 mV. That's a zero adjustment: the same job as the zero screw on a force-balance transmitter or a zero trim on a smart one.</p>
+            <p><b>Heat matters too.</b> A gauge's resistance also changes with temperature, so a warm sensor can look like pressure. Designs add a second gauge that feels the heat but not the strain, and smart transmitters measure their own sensor temperature and correct for it.</p>
+            <p><b>Real pressure sensors</b> often use four gauges, two stretched and two squeezed: a <b>full bridge</b>, with about four times the output and less temperature error, because all four gauges warm up together.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Common-mode rejection: ignoring what both sides share</h3>
+          <div class="prose">
+            <p>A DP transmitter answers one question: how much higher is H than L? The pressure both ports share, called <b>static</b> or <b>line pressure</b>, should not change the reading.</p>
+            <p>Your meter does the same thing. Put both leads on the same terminal of a 480 V bus and it reads 0 V, because a meter reads the difference between its leads, not the voltage to ground. Electronics calls that <b>common-mode rejection</b>, and Kuphaldt uses the same term for DP instruments.</p>
+            <p>No instrument is perfect. High line pressure can shift a DP transmitter's zero slightly, called the <b>static pressure effect</b>. That's one reason to check zero at line pressure, with the manifold equalized (Station 7), rather than only with the transmitter vented.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Why every sensor needs its electronics</h3>
+          <div class="prose">
+            <p>Most sensors don't change in a straight line with pressure. A capacitance cell's output depends on the gap between plates, and a resonant element's frequency rises along a curve. The electronics store that curve and straighten it, called <b>linearizing</b>, before scaling the reading to 4–20 mA.</p>
+            <p>A resonant sensor has one advantage here: a frequency can be counted directly, so its reading is digital from the start.</p>
+          </div>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt"><h3 style="margin-bottom:6px">You try it: what's going on inside?</h3><p style="max-width:72ch;margin-bottom:10px">Pick an answer for each one. Get them all right to finish this station.</p><div id="chkInside" style="display:grid;gap:10px"></div></div></div>
+      </div>
+    </details>
+
+    <!-- 3 JOBS -->
+    <details class="station" id="jobs" data-title="One DP transmitter, many jobs">
+      <summary><span class="sn">03</span><h2>One DP transmitter, many jobs</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="prose"><p>One rule runs every hookup: <b>the transmitter reads H minus L.</b> Change what each port sees, and the same transmitter does a different job.</p></div>
+        <table class="std" style="max-width:860px"><caption class="sr-only">DP transmitter hookups with example readings</caption>
+          <thead><tr><th scope="col">Job</th><th scope="col">H sees</th><th scope="col">L sees</th><th scope="col">Reads</th></tr></thead>
+          <tbody>
+            <tr><td><b>Gauge</b></td><td>air header, 75 psig</td><td>atmosphere (vented)</td><td>75 psi</td></tr>
+            <tr><td><b>Differential</b></td><td>upstream of a filter, 62 psig</td><td>downstream, 57 psig</td><td>5 psid, rising as the filter plugs</td></tr>
+            <tr><td><b>Vacuum</b></td><td>atmosphere (vented)</td><td>vacuum tower, −8 psig</td><td>+8 psi of vacuum</td></tr>
+            <tr><td><b>Absolute</b></td><td>process, 30 psia</td><td>sealed vacuum, 0 psia</td><td>30 psia</td></tr>
+            <tr><td><b>Level, open tank</b></td><td>bottom tap, under 10 ft of water</td><td>atmosphere (vented)</td><td>about 4.33 psi</td></tr>
+            <tr><td><b>Level, closed tank</b></td><td>bottom tap: 20 psig gas + 4.33 psi of water</td><td>top of the tank: 20 psig gas</td><td>about 4.33 psi: the gas cancels</td></tr>
+          </tbody>
+        </table>
+        <div class="prose" style="margin-top:12px">
+          <p><b>Vacuum, turned around.</b> With the tower on L and H vented, H minus L is atmosphere minus the tower. The deeper the vacuum, the bigger the number. A smart transmitter can also be ranged negative instead (0 to −10 psi), but the hookup above gives a positive signal without any tricks.</p>
+          <p><b>Closed tank.</b> Gas pressure on top of the liquid pushes down on the bottom tap too. Piping L to the top of the tank puts that same gas pressure on both ports, so it cancels, and only the liquid's head is left. That's common-mode rejection at work (Station 2).</p>
+        </div>
+        <div class="callout"><strong>Hooked up backwards?</strong> Swap H and L and the signal moves the wrong way: more pressure, less signal. On a new install, check the H and L marks on the body against the drawing before the lines go on.</div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" style="display:grid;gap:12px"><h3>You try it: hook it up</h3><p style="max-width:72ch">Pick a job. The tubing is flexible: click the transmitter's <b>H</b> or <b>L</b> port, then click where that tube should go (or use the drop-downs). Connect <b>both</b> ports every time: a port that should be vented gets a tube to the vent. The display shows what the transmitter would read. When you think it's right, press <b>Check</b>. Get all six jobs right to finish this station.</p>
+<div class="row"><label for="hkJob" style="font-weight:bold;color:var(--navy)">Job</label><select id="hkJob" class="hk-sel"></select></div>
+<p id="hkTask" class="hk-task"></p>
+<svg id="hkSvg" viewBox="0 0 760 450" class="fig-svg hk-svg" role="group" aria-label="DP transmitter hookup"></svg>
+<div class="row"><label class="hk-lab">H port <select id="hkH" class="hk-sel"></select></label><label class="hk-lab">L port <select id="hkL" class="hk-sel"></select></label><button type="button" class="btn primary" id="hkCheck">Check</button><button type="button" class="btn" id="hkClear">Clear tubes</button></div>
+<p id="hkMsg" class="fb" aria-live="polite"></p><p id="hkWhy" class="hk-why" hidden></p><p id="hkCount" style="font-size:.95em"></p></div></div>
+      </div>
+    </details>
+
+    <!-- 4 FITTINGS -->
+    <details class="station" id="fittings" data-title="Pipe, tube, and fittings">
+      <summary><span class="sn">04</span><h2>Pipe, tube, and fittings</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>Lecture 3 warned that tube fittings and pipe fittings are not the same. This station shows how to tell them apart, and how to keep a fitting from becoming a leak. It's reading only: when you've read it, check it done at the bottom.</p></div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Pipe: sized by name</h3>
+          <div class="prose">
+            <p>Pipe is sized by <b>nominal pipe size</b>, a name, not a measurement. ½ in pipe is about 0.840 in outside diameter (OD), ¼ in pipe about 0.540 in, and 1 in pipe about 1.315 in. Wall thickness is set by the <b>schedule</b> (Schedule 40, Schedule 80): a heavier schedule keeps the same OD and makes the bore smaller.</p>
+            <p>Pipe threads come in two main families, and they look alike:</p>
+          </div>
+          <table class="std" style="margin-top:10px;max-width:820px"><caption class="sr-only">Pipe thread types</caption>
+            <thead><tr><th scope="col">Thread</th><th scope="col">Shape</th><th scope="col">How it seals</th></tr></thead>
+            <tbody>
+              <tr><td><b>NPT</b> (U.S.)</td><td>tapered, 60° thread angle</td><td>on the threads, with tape or pipe dope</td></tr>
+              <tr><td><b>BSPT</b> (British, marked R or Rc)</td><td>tapered, 55° thread angle</td><td>on the threads, with tape or pipe dope</td></tr>
+              <tr><td><b>BSPP</b> (British, marked G)</td><td>parallel (straight), 55°</td><td>on a bonded washer or O-ring, not on the threads</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:12px"><svg viewBox="0 0 580 262" class="fig-svg" role="img" aria-label="Tapered and parallel pipe threads compared">
+<rect x="230" y="22" width="40" height="154" fill="#C1C6C8" stroke="#4A5868" stroke-width="2"/>
+<polyline points="40.0,70.0 48.0,77.7 56.0,67.3 64.0,75.0 72.0,64.6 80.0,72.3 88.0,61.9 96.0,69.6 104.0,59.2 112.0,66.9 120.0,56.5 128.0,64.2 136.0,53.8 144.0,61.5 152.0,51.1 160.0,58.8 168.0,48.4 176.0,56.1 184.0,45.7 192.0,53.4 200.0,43.1 208.0,50.7 216.0,40.4 224.0,48.0" fill="none" stroke="#041E41" stroke-width="2.5"/>
+<polyline points="40.0,128.0 48.0,120.3 56.0,130.7 64.0,123.0 72.0,133.4 80.0,125.7 88.0,136.1 96.0,128.4 104.0,138.8 112.0,131.1 120.0,141.5 128.0,133.8 136.0,144.2 144.0,136.5 152.0,146.9 160.0,139.2 168.0,149.6 176.0,141.9 184.0,152.3 192.0,144.6 200.0,154.9 208.0,147.3 216.0,157.6 224.0,150.0" fill="none" stroke="#041E41" stroke-width="2.5"/>
+<line x1="40" y1="70" x2="40" y2="128" stroke="#041E41" stroke-width="2.5"/>
+<line x1="34" y1="74" x2="236" y2="40" stroke="#C62F2A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="34" y1="124" x2="236" y2="158" stroke="#C62F2A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="120" y="100" text-anchor="middle" class="ft">narrower at the tip</text>
+<text x="140" y="196" text-anchor="middle" class="ft b">Tapered (NPT, BSPT)</text><text x="140" y="213" text-anchor="middle" class="ft">Wedges tighter as it turns.</text><text x="140" y="230" text-anchor="middle" class="ft">Seals on the threads,</text><text x="140" y="247" text-anchor="middle" class="ft">with tape or dope.</text>
+<rect x="480" y="22" width="40" height="154" fill="#C1C6C8" stroke="#4A5868" stroke-width="2"/>
+<polyline points="330.0,42.0 338.0,51.0 346.0,42.0 354.0,51.0 362.0,42.0 370.0,51.0 378.0,42.0 386.0,51.0 394.0,42.0 402.0,51.0 410.0,42.0 418.0,51.0 426.0,42.0 434.0,51.0 442.0,42.0 450.0,51.0 458.0,42.0 466.0,51.0 474.0,42.0" fill="none" stroke="#041E41" stroke-width="2.5"/>
+<polyline points="330.0,156.0 338.0,147.0 346.0,156.0 354.0,147.0 362.0,156.0 370.0,147.0 378.0,156.0 386.0,147.0 394.0,156.0 402.0,147.0 410.0,156.0 418.0,147.0 426.0,156.0 434.0,147.0 442.0,156.0 450.0,147.0 458.0,156.0 466.0,147.0 474.0,156.0" fill="none" stroke="#041E41" stroke-width="2.5"/>
+<line x1="330" y1="42" x2="330" y2="156" stroke="#041E41" stroke-width="2.5"/>
+<rect x="468" y="30" width="10" height="138" fill="#FFB819" stroke="#041E41" stroke-width="1.5"/>
+<text x="460" y="16" text-anchor="end" class="ft b">washer or O-ring</text>
+<line x1="462" y1="20" x2="471" y2="32" stroke="#041E41" stroke-width="1.5"/>
+<text x="405" y="100" text-anchor="middle" class="ft">same size all along</text>
+<text x="420" y="196" text-anchor="middle" class="ft b">Parallel (BSPP)</text><text x="420" y="213" text-anchor="middle" class="ft">Doesn't wedge.</text><text x="420" y="230" text-anchor="middle" class="ft">Seals on the washer or</text><text x="420" y="247" text-anchor="middle" class="ft">O-ring, not the threads.</text>
+</svg></div>
+          <div class="prose" style="margin-top:10px">
+            <p><b>The trap:</b> ½ in and ¾ in NPT and BSP threads both have 14 threads per inch. A BSPT fitting will start in an NPT port and feel almost right. The thread angles don't match, so it leaks, or galls when someone cranks on it. At ¼ in the counts differ (18 for NPT, 19 for BSP), so the fitting starts, then binds after a turn or two.</p>
+            <p><b>Taping a thread:</b> wrap in the direction the threads turn, so tightening doesn't unwind the tape, and leave the first thread bare so no shreds end up inside the instrument.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Field warning:</strong> if a fitting won't thread in by hand two or three turns, stop and identify the thread. A thread gauge settles it in seconds. Don't put a bigger wrench on it to make it fit. And with a parallel thread, cranking harder never seals it: look for the missing washer or O-ring.</div>
+        <div class="box"><h3 style="margin-bottom:8px">Using a thread gauge</h3><div class="prose"><p>Lay each leaf along the threads until one seats with no light showing. The number on that leaf is the threads per inch. Then measure the outside diameter: ½ in NPT is about 0.840 in, ½ in BSP about 0.825 in. A matching count with an OD that doesn't quite fit (½ in and ¾ in both run 14) is the BSP warning sign.</p></div><div style="margin-top:10px"><svg viewBox="0 10 700 250" class="fig-svg" role="img" aria-label="Thread pitch gauge: a fan of leaves; the right leaf seats in the threads with no gaps, the wrong leaf rocks and shows light">
+<g transform="translate(80,150)"><g transform="rotate(-40)"><rect x="-8" y="-118" width="16" height="108" rx="3" fill="#E7EBEF" stroke="#041E41" stroke-width="1.5"/><text x="0" y="-102" text-anchor="middle" class="ft" style="font-size:10px">19</text></g><g transform="rotate(-20)"><rect x="-8" y="-118" width="16" height="108" rx="3" fill="#E7EBEF" stroke="#041E41" stroke-width="1.5"/><text x="0" y="-102" text-anchor="middle" class="ft" style="font-size:10px">18</text></g><g transform="rotate(0)"><rect x="-8" y="-118" width="16" height="108" rx="3" fill="#E7EBEF" stroke="#041E41" stroke-width="1.5"/><text x="0" y="-102" text-anchor="middle" class="ft" style="font-size:10px">14</text></g><g transform="rotate(20)"><rect x="-8" y="-118" width="16" height="108" rx="3" fill="#E7EBEF" stroke="#041E41" stroke-width="1.5"/><text x="0" y="-102" text-anchor="middle" class="ft" style="font-size:10px">11½</text></g><circle cx="0" cy="-8" r="9" fill="#041E41"/></g><text x="80" y="185" text-anchor="middle" class="ft b">Thread gauge</text><text x="80" y="202" text-anchor="middle" class="ft">leaves stamped with</text><text x="80" y="218" text-anchor="middle" class="ft">threads per inch</text>
+<polygon points="170,192 170,124 184.0,148 198.0,124 212.0,148 226.0,124 240.0,148 254.0,124 268.0,148 282.0,124 296.0,148 310.0,124 324.0,148 338.0,124 352.0,148 366.0,124 380.0,148 394.0,124 408.0,148 422.0,124 422,192" fill="#C1C6C8" stroke="#041E41" stroke-width="2"/><polygon points="170,74 170,124 184.0,148 198.0,124 212.0,148 226.0,124 240.0,148 254.0,124 268.0,148 282.0,124 296.0,148 310.0,124 324.0,148 338.0,124 352.0,148 366.0,124 380.0,148 394.0,124 408.0,148 422.0,124 422,74" fill="#E7EBEF" stroke="#041E41" stroke-width="2"/><text x="296" y="100" text-anchor="middle" class="ft">gauge leaf</text><text x="296" y="178" text-anchor="middle" class="ft">male thread</text><text x="296" y="218" text-anchor="middle" class="ft b">Right leaf: it seats</text><text x="296" y="235" text-anchor="middle" class="ft">Teeth drop into every groove.</text><text x="296" y="251" text-anchor="middle" class="ft">No light shows.</text>
+<rect x="440" y="112" width="252" height="38" fill="#FFE9A8"/><polygon points="440,192 440,124 454.0,148 468.0,124 482.0,148 496.0,124 510.0,148 524.0,124 538.0,148 552.0,124 566.0,148 580.0,124 594.0,148 608.0,124 622.0,148 636.0,124 650.0,148 664.0,124 678.0,148 692.0,124 692,192" fill="#C1C6C8" stroke="#041E41" stroke-width="2"/><polygon points="440,64 440,114 453.3,138 466.5,114 479.8,138 493.1,114 506.3,138 519.6,114 532.8,138 546.1,114 559.4,138 572.6,114 585.9,138 599.2,114 612.4,138 625.7,114 638.9,138 652.2,114 665.5,138 678.7,114 692.0,138 692,64" fill="#E7EBEF" stroke="#041E41" stroke-width="2"/><text x="566" y="90" text-anchor="middle" class="ft">gauge leaf</text><text x="566" y="178" text-anchor="middle" class="ft">male thread</text><text x="566" y="218" text-anchor="middle" class="ft b">Wrong leaf: it rocks</text><text x="566" y="235" text-anchor="middle" class="ft">Teeth drift out of step.</text><text x="566" y="251" text-anchor="middle" class="ft">Light shows through.</text>
+</svg></div></div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Tube: sized by OD</h3>
+          <div class="prose">
+            <p>Instrument tubing is sized by its <b>actual outside diameter</b>: ¼ in, ⅜ in, ½ in OD, with the wall thickness given separately. That's why ½ in tube won't fit ½ in pipe: one is a measurement, the other is a name.</p>
+            <p>Tube joins with <b>compression fittings</b>. Tightening the nut drives the ferrules into the tube: the front ferrule seals against the body and the tube, and the back ferrule grips the tube.</p>
+          </div>
+          <div style="margin-top:12px"><svg viewBox="0 0 700 246" class="fig-svg" role="img" aria-label="Parts of a two-ferrule tube fitting in assembly order: body, front ferrule, back ferrule, nut, tube"><defs>
+<linearGradient id="mtl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F9FA"/><stop offset=".35" stop-color="#C9D0D6"/><stop offset=".55" stop-color="#EEF1F3"/><stop offset="1" stop-color="#7C8791"/></linearGradient>
+<linearGradient id="mtlD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE1E5"/><stop offset=".5" stop-color="#A9B2BA"/><stop offset="1" stop-color="#5E6973"/></linearGradient>
+</defs><line x1="10" y1="110" x2="696" y2="110" stroke="#7F7F7F" stroke-width="1" stroke-dasharray="6 5"/>
+<polygon points="24,86 96,82 96,138 24,134" fill="url(#mtl)"/><polyline points="24.0,86.0 31.0,78.6 38.0,85.2 45.0,77.8 52.0,84.4 59.0,77.1 66.0,83.7 73.0,76.3 80.0,82.9 87.0,75.5 94.0,82.1" fill="none" stroke="#041E41" stroke-width="1.6"/><polyline points="24.0,134.0 31.0,141.4 38.0,134.8 45.0,142.2 52.0,135.6 59.0,142.9 66.0,136.3 73.0,143.7 80.0,137.1 87.0,144.5 94.0,137.9" fill="none" stroke="#041E41" stroke-width="1.6"/><rect x="96" y="52" width="80" height="116" rx="4" fill="url(#mtl)" stroke="#041E41" stroke-width="2"/><line x1="96" y1="81.0" x2="176" y2="81.0" stroke="#7C8791" stroke-width="1.2"/><line x1="96" y1="139.0" x2="176" y2="139.0" stroke="#7C8791" stroke-width="1.2"/><rect x="176" y="80" width="60" height="60" fill="url(#mtl)"/><polyline points="176.0,80 178.5,77.5 181.0,80 183.5,77.5 186.0,80 188.5,77.5 191.0,80 193.5,77.5 196.0,80 198.5,77.5 201.0,80 203.5,77.5 206.0,80 208.5,77.5 211.0,80 213.5,77.5 216.0,80 218.5,77.5 221.0,80 223.5,77.5 226.0,80 228.5,77.5 231.0,80 233.5,77.5 236.0,80" fill="none" stroke="#041E41" stroke-width="1.6"/><polyline points="176.0,140 178.5,142.5 181.0,140 183.5,142.5 186.0,140 188.5,142.5 191.0,140 193.5,142.5 196.0,140 198.5,142.5 201.0,140 203.5,142.5 206.0,140 208.5,142.5 211.0,140 213.5,142.5 216.0,140 218.5,142.5 221.0,140 223.5,142.5 226.0,140 228.5,142.5 231.0,140 233.5,142.5 236.0,140" fill="none" stroke="#041E41" stroke-width="1.6"/><polygon points="282,92 316,78 316,142 282,128" fill="url(#mtl)" stroke="#041E41" stroke-width="2"/><polygon points="352,86 362,80 374,76 374,144 362,140 352,134" fill="url(#mtl)" stroke="#041E41" stroke-width="2"/><rect x="414" y="52" width="90" height="116" rx="4" fill="url(#mtl)" stroke="#041E41" stroke-width="2"/><line x1="414" y1="81.0" x2="504" y2="81.0" stroke="#7C8791" stroke-width="1.2"/><line x1="414" y1="139.0" x2="504" y2="139.0" stroke="#7C8791" stroke-width="1.2"/><rect x="504" y="86" width="6" height="48" fill="url(#mtlD)" stroke="#041E41" stroke-width="1.2"/><rect x="548" y="88" width="140" height="44" fill="url(#mtl)" stroke="#041E41" stroke-width="2"/><ellipse cx="548" cy="110" rx="8" ry="22" fill="url(#mtlD)" stroke="#041E41" stroke-width="2"/><ellipse cx="548" cy="110" rx="4" ry="15" fill="#FFFFFF" stroke="#041E41" stroke-width="1"/>
+<circle cx="130" cy="26" r="13" fill="#FFB819"/><text x="130" y="31" text-anchor="middle" class="ft b">1</text><text x="130" y="192" text-anchor="middle" class="ft b">Body</text><text x="130" y="208" text-anchor="middle" class="ft">left: tapered pipe thread</text><text x="130" y="224" text-anchor="middle" class="ft">right: straight nut thread</text><circle cx="299" cy="26" r="13" fill="#FFB819"/><text x="299" y="31" text-anchor="middle" class="ft b">2</text><text x="299" y="192" text-anchor="middle" class="ft b">Front</text><text x="299" y="208" text-anchor="middle" class="ft b">ferrule</text><text x="299" y="224" text-anchor="middle" class="ft">seals</text><circle cx="363" cy="26" r="13" fill="#FFB819"/><text x="363" y="31" text-anchor="middle" class="ft b">3</text><text x="363" y="192" text-anchor="middle" class="ft b">Back</text><text x="363" y="208" text-anchor="middle" class="ft b">ferrule</text><text x="363" y="224" text-anchor="middle" class="ft">grips</text><circle cx="459" cy="26" r="13" fill="#FFB819"/><text x="459" y="31" text-anchor="middle" class="ft b">4</text><text x="459" y="192" text-anchor="middle" class="ft b">Nut</text><circle cx="618" cy="26" r="13" fill="#FFB819"/><text x="618" y="31" text-anchor="middle" class="ft b">5</text><text x="618" y="192" text-anchor="middle" class="ft b">Tube</text><text x="618" y="208" text-anchor="middle" class="ft">sized by its OD</text>
+</svg></div>
+          <div class="prose" style="margin-top:10px">
+            <p><b>Making one up</b> (two-ferrule fittings, ¼ in to 1 in, per Swagelok and Parker): push the tube in until it stops at the shoulder, run the nut finger-tight, then 1¼ turns with a wrench while holding the body. A gap inspection gauge confirms a new fitting is tight enough. Remaking an old joint takes only a snug, not another 1¼ turns.</p>
+            <p><b>Two kinds of thread on one body.</b> The pipe-thread end is tapered and seals on its threads, with tape or dope. The nut end is a straight thread that only pulls the nut down: the ferrules do the sealing. Never put tape or dope on a tube fitting's nut threads.</p>
+            <p><b>Don't mix makers.</b> A nut and ferrules from one brand on another brand's body can feel tight and still leak or blow off under pressure.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Where tube meets pipe, and common shapes</h3>
+          <div class="prose"><p>Most DP transmitter ports are ¼ in female NPT. A <b>male connector</b> has a tube fitting on one end and a male pipe thread on the other, made for exactly that joint. A <b>female connector</b> is the same idea with a female pipe thread.</p></div>
+          <div class="fgrid" style="margin-top:10px">
+            <div class="fcard"><b>Elbow</b><br>Turns the run 90° (or 45°).</div>
+            <div class="fcard"><b>Tee</b><br>Splits one line into two, or joins two into one.</div>
+            <div class="fcard"><b>Union</b><br>Lets two pipes come apart without turning either one.</div>
+            <div class="fcard"><b>Coupling</b><br>Joins two pipes end to end.</div>
+            <div class="fcard"><b>Reducer or bushing</b><br>Steps from one size to another.</div>
+            <div class="fcard"><b>Plug and cap</b><br>Close off a female port (plug) or a male end (cap).</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5 GASES -->
+    <details class="station" id="gases" data-title="Gases, air, and pressure sets temperature">
+      <summary><span class="sn">05</span><h2>Gases, air, and "pressure sets temperature"</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="formula" style="text-align:center;font-size:1em;white-space:normal"><b>Combined gas law:</b> P1 × V1 ÷ T1 = P2 × V2 ÷ T2<br><span style="font-size:.9em">Use absolute pressure and absolute temperature.</span></div>
+        <div class="prose" style="margin-top:10px">
+          <p>Hold one quantity steady and the law shrinks to a simpler one:</p>
+        </div>
+        <table class="std" style="margin-top:8px"><caption class="sr-only">Special cases of the combined gas law</caption>
+          <thead><tr><th scope="col">Held steady</th><th scope="col">Law</th><th scope="col">Where you see it</th></tr></thead>
+          <tbody>
+            <tr><td>temperature</td><td>Boyle's: P1 × V1 = P2 × V2</td><td>a compressor squeezing air</td></tr>
+            <tr><td>volume</td><td>Gay-Lussac's: P1 ÷ T1 = P2 ÷ T2</td><td>a blocked-in line warming in the sun</td></tr>
+            <tr><td>pressure</td><td>Charles's: V1 ÷ T1 = V2 ÷ T2</td><td>a balloon shrinking in the cold</td></tr>
+          </tbody>
+        </table>
+        <div class="box" style="margin-top:12px">
+          <h3 style="margin-bottom:8px">Why absolute units?</h3>
+          <div class="prose">
+            <p>The law works by ratios, so its zeros have to be real zeros. 0 psig is still 14.7 psia of air, and 0 °F is still plenty of heat. Use psia (psig + 14.7) and degrees Rankine: <b>°R = °F + 460</b>. Rankine uses Fahrenheit-size degrees, counted from absolute zero.</p>
+            <p><b>Worked example:</b> an instrument air line is blocked in at 100 psig and 80 °F. The sun warms it to 140 °F.</p>
+          </div>
+          <div class="formula" style="white-space:pre-line;margin-top:8px">P1 = 100 + 14.7 = 114.7 psia
+T1 = 80 + 460 = 540 °R
+T2 = 140 + 460 = 600 °R
+P2 = 114.7 psia × 600 °R ÷ 540 °R = 127.4 psia = 112.7 psig</div>
+          <div class="prose" style="margin-top:8px">
+            <p>The line climbs about 13 psi. Get the units wrong and the answer goes wrong: with °F you'd get 114.7 × 140 ÷ 80 = 200.7 psia, and with psig you'd get 111.1 psig. A liquid-full line is far worse, because liquid barely compresses: that's the thermal relief lesson from Port Neches.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Squeezing air: heat and water</h3>
+          <div class="prose">
+            <p><b>Compressing heats the air.</b> The work the compressor does shows up as heat, which is why an aftercooler follows the compressor.</p>
+            <p><b>Compressing squeezes the water vapor too.</b> The same water in less space condenses sooner, at a warmer temperature. That's why instrument air is rated by <b>pressure dew point</b>, the dew point at line pressure, and why ISA-7.0.01 wants it at least 18 °F below the coldest temperature the system sees. When air drops through a regulator, its dew point drops with it, so the header is where water forms first.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">The propane tank: pressure sets temperature</h3>
+          <div class="prose">
+            <p>A propane tank holds liquid with vapor on top. The vapor's pressure is set by the temperature, not by how much is left: about 110 psig at 70 °F, and only about 25 psig at 0 °F, whether the tank is nearly full or nearly empty. That's why propane is sold by weight, and why a pressure gauge can't tell you how full the tank is. A float gauge or a scale can.</p>
+            <p>Steam works the same way, which is what the saturated steam table in Lecture 4 shows: read the pressure, and you know the temperature. 150 psig steam is about 366 °F. You'll use that in Station 6.</p>
+          </div>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="pracGas"></div></div>
+      </div>
+    </details>
+
+    <!-- 6 TRAPS -->
+    <details class="station" id="traps" data-title="Meet the steam trap">
+      <summary><span class="sn">06</span><h2>Meet the steam trap</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read or try"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Try it</button></div>
+        <div class="rt" data-rt="read">
+        <div class="callout warn"><strong>Hot surface!</strong> Steam lines and traps run well above boiling and burn on contact. Never touch one to check it. That's what the pyrometer is for.</div>
+        <div class="prose" style="margin-top:12px">
+          <p>A steam trap is an automatic valve that lets condensate out and keeps steam in. Think of it as a bouncer at the door: water leaves, steam stays. Trap routes are a common first job for new operators and techs.</p>
+          <p>Every trap has to tell steam from water. The four common designs each do it a different way:</p>
+        </div>
+        <div class="trap-grid">
+          <div class="trap-card"><svg viewBox="0 0 260 190" class="trap-svg" role="img" aria-label="Inverted bucket steam trap"><rect x="50" y="22" width="160" height="150" rx="14" fill="#EEF0F2" stroke="#041E41" stroke-width="2.5"/>
+<rect x="52" y="96" width="156" height="74" rx="10" fill="#9DC3E6"/>
+<rect x="52" y="24" width="156" height="72" rx="10" fill="#F6C9CB" opacity=".35"/>
+<rect x="94" y="62" width="72" height="34" fill="#F6C9CB"/>
+<path d="M92 132 L92 60 L168 60 L168 132" fill="none" stroke="#041E41" stroke-width="4"/>
+<path d="M4 160 L130 160 L130 84" fill="none" stroke="#D5393D" stroke-width="7"/>
+<line x1="130" y1="60" x2="182" y2="38" stroke="#041E41" stroke-width="3"/>
+<polygon points="178,40 192,34 192,46" fill="#041E41"/>
+<line x1="196" y1="30" x2="196" y2="50" stroke="#041E41" stroke-width="4"/>
+<path d="M196 40 L256 40" fill="none" stroke="#9DC3E6" stroke-width="7"/>
+<text x="18" y="150" text-anchor="start" class="ft b">In</text><text x="244" y="30" text-anchor="end" class="ft b">Out</text>
+<text x="130" y="118" text-anchor="middle" class="ft b">Bucket</text><text x="150" y="18" text-anchor="middle" class="ft">Valve at the top</text></svg><h3>Inverted bucket</h3><p>Steam collects under an upside-down bucket and floats it, closing the valve at the top. Condensate fills the bucket, it sinks, and the valve opens. Rugged and common on steam mains.</p></div>
+          <div class="trap-card"><svg viewBox="0 0 260 190" class="trap-svg" role="img" aria-label="Float and thermostatic steam trap"><rect x="40" y="22" width="180" height="150" rx="14" fill="#EEF0F2" stroke="#041E41" stroke-width="2.5"/>
+<rect x="42" y="104" width="176" height="66" rx="10" fill="#9DC3E6"/>
+<rect x="42" y="24" width="176" height="80" rx="10" fill="#F6C9CB" opacity=".45"/>
+<path d="M2 50 L42 50" stroke="#D5393D" stroke-width="7"/>
+<circle cx="100" cy="110" r="24" fill="#FFFFFF" stroke="#041E41" stroke-width="3"/>
+<line x1="122" y1="118" x2="170" y2="146" stroke="#041E41" stroke-width="3"/>
+<circle cx="170" cy="146" r="4" fill="#041E41"/>
+<polygon points="182,150 196,144 196,156" fill="#041E41"/>
+<line x1="200" y1="140" x2="200" y2="160" stroke="#041E41" stroke-width="4"/>
+<path d="M200 150 L258 150" stroke="#9DC3E6" stroke-width="7"/>
+<polyline points="168,34 176,40 168,46 176,52 168,58 176,64" fill="none" stroke="#041E41" stroke-width="3"/>
+<line x1="172" y1="64" x2="172" y2="72" stroke="#041E41" stroke-width="3"/>
+<text x="10" y="40" text-anchor="start" class="ft b">In</text><text x="254" y="140" text-anchor="end" class="ft b">Out</text>
+<text x="100" y="114" text-anchor="middle" class="ft b">Float</text><text x="178" y="92" text-anchor="middle" class="ft">Air vent</text></svg><h3>Float and thermostatic</h3><p>A float rides on the condensate and opens the outlet as the level rises, so water leaves as fast as it forms. A small thermostatic vent lets air out at startup. Common on heat exchangers.</p></div>
+          <div class="trap-card"><svg viewBox="0 0 260 190" class="trap-svg" role="img" aria-label="Thermodynamic disc steam trap"><rect x="70" y="26" width="120" height="34" rx="10" fill="#F6C9CB" stroke="#041E41" stroke-width="2.5"/>
+<rect x="50" y="60" width="160" height="80" rx="10" fill="#EEF0F2" stroke="#041E41" stroke-width="2.5"/>
+<rect x="84" y="54" width="92" height="9" fill="#041E41"/>
+<path d="M2 120 L130 120 L130 66" fill="none" stroke="#D5393D" stroke-width="7"/>
+<path d="M160 66 L160 120 L258 120" fill="none" stroke="#9DC3E6" stroke-width="7"/>
+<line x1="112" y1="66" x2="148" y2="66" stroke="#041E41" stroke-width="2"/>
+<text x="14" y="110" text-anchor="start" class="ft b">In</text><text x="250" y="110" text-anchor="end" class="ft b">Out</text>
+<text x="130" y="20" text-anchor="middle" class="ft">Control chamber</text><text x="208" y="52" text-anchor="start" class="ft b">Disc</text><line x1="178" y1="58" x2="204" y2="50" stroke="#041E41" stroke-width="1"/>
+<text x="130" y="162" text-anchor="middle" class="ft">Flash steam above the disc holds it shut.</text></svg><h3>Thermodynamic (disc)</h3><p>Hot condensate flashes to steam under the disc and snaps it shut. As the chamber above cools, its pressure drops and the disc opens. Small and cheap; it clicks open and shut. Common on drip legs and tracing.</p></div>
+          <div class="trap-card"><svg viewBox="0 0 260 190" class="trap-svg" role="img" aria-label="Thermostatic steam trap"><rect x="40" y="22" width="180" height="150" rx="14" fill="#EEF0F2" stroke="#041E41" stroke-width="2.5"/>
+<line x1="42" y1="118" x2="218" y2="118" stroke="#041E41" stroke-width="4"/>
+<rect x="122" y="114" width="16" height="8" fill="#EEF0F2"/>
+<polygon points="106,40 154,40 148,48 154,56 148,64 154,72 148,80 154,88 106,88 112,80 106,72 112,64 106,56 112,48" fill="#9AA4AE" stroke="#041E41" stroke-width="2.5"/>
+<line x1="130" y1="28" x2="130" y2="40" stroke="#041E41" stroke-width="4"/>
+<line x1="130" y1="88" x2="130" y2="104" stroke="#041E41" stroke-width="3"/>
+<polygon points="120,104 140,104 130,116" fill="#041E41"/>
+<path d="M2 60 L42 60" stroke="#D5393D" stroke-width="7"/>
+<path d="M218 146 L258 146" stroke="#9DC3E6" stroke-width="7"/>
+<text x="10" y="50" text-anchor="start" class="ft b">In</text><text x="252" y="136" text-anchor="end" class="ft b">Out</text>
+<text x="178" y="62" text-anchor="start" class="ft b">Element</text><line x1="156" y1="64" x2="176" y2="60" stroke="#041E41" stroke-width="1"/>
+<text x="170" y="104" text-anchor="start" class="ft">Valve</text><line x1="141" y1="108" x2="168" y2="101" stroke="#041E41" stroke-width="1"/></svg><h3>Thermostatic</h3><p>The element expands when it's hot and closes the valve. Condensate cooled a little below steam temperature lets it shrink and open. Holds water back until it cools; common on tracing.</p></div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <h3 style="margin-bottom:8px">How traps fail</h3>
+          <div class="prose">
+            <p><b>Failed open</b> (blowing through): dirt or a worn seat holds the valve open, and live steam goes straight to the condensate line. It wastes steam, which is money, and can back up other traps on the same return.</p>
+            <p><b>Failed shut</b> (cold): the trap won't open, so condensate backs up. Equipment loses heat, water hammer can bang the lines, and in winter the backed-up water can freeze and split a trap or a traced line.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Checking a trap with a pyrometer</h3>
+          <div class="prose">
+            <p>Read the temperature just before the trap and just after it.</p>
+            <p><b>Before the trap:</b> it should be close to steam temperature for the line's pressure (the steam table again). Well below that means water is backing up.</p>
+            <p><b>After the trap:</b> it depends on where the trap discharges, but it should be clearly cooler than the inlet. A working trap passes condensate, which flashes and cools. An outlet almost as hot as the inlet means steam is blowing through.</p>
+            <p>An infrared pyrometer reads the surface, which runs a little cooler than what's inside, and shiny pipe reads low. Aim at a dull or painted spot, and read before and after on the same kind of surface. Listening testers (ultrasonic) were unreliable in the early 2000s and are much better now. They're a good second check: a working trap cycles, a failed-open trap roars steadily.</p>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Trap manifolds</h3>
+          <div class="prose">
+            <p>Steam tracing usually runs in groups. A <b>steam supply manifold</b> feeds several tracers, each with its own valve. At the far end, each tracer drops through its own trap into a <b>condensate return manifold</b>. With the traps lined up side by side, one stop covers a whole row, which is why manifolds are where a new tech usually learns a trap route.</p>
+          </div>
+          <div style="margin-top:10px"><svg viewBox="-40 0 800 290" class="fig-svg" role="img" aria-label="Steam supply manifold feeding four tracers, each ending in its own trap on a condensate return manifold"><rect x="56" y="48" width="22" height="200" fill="#D5393D" stroke="#041E41" stroke-width="2"/><text x="67" y="22" text-anchor="middle" class="ft b">Steam supply manifold</text><rect x="640" y="48" width="22" height="200" fill="#9DC3E6" stroke="#041E41" stroke-width="2"/><text x="651" y="22" text-anchor="middle" class="ft b">Condensate return manifold</text><polygon points="642,256 660,256 651,270" fill="#041E41"/><text x="651" y="286" text-anchor="middle" class="ft">to condensate return</text><polygon points="95,69 95,87 104,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="113,69 113,87 104,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="140" y="58" width="380" height="11" fill="#C1C6C8" stroke="#4A5868" stroke-width="1.2"/><line x1="78" y1="78" x2="95" y2="78" stroke="#D5393D" stroke-width="4"/><line x1="113" y1="78" x2="556" y2="78" stroke="#D5393D" stroke-width="3"/><rect x="556" y="66" width="30" height="24" rx="5" fill="#EEF0F2" stroke="#041E41" stroke-width="2"/><text x="571" y="83" text-anchor="middle" class="ft b">T</text><line x1="586" y1="78" x2="640" y2="78" stroke="#5B9BD5" stroke-width="3"/><polygon points="95,119 95,137 104,128" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="113,119 113,137 104,128" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="140" y="108" width="380" height="11" fill="#C1C6C8" stroke="#4A5868" stroke-width="1.2"/><line x1="78" y1="128" x2="95" y2="128" stroke="#D5393D" stroke-width="4"/><line x1="113" y1="128" x2="556" y2="128" stroke="#D5393D" stroke-width="3"/><rect x="556" y="116" width="30" height="24" rx="5" fill="#EEF0F2" stroke="#041E41" stroke-width="2"/><text x="571" y="133" text-anchor="middle" class="ft b">T</text><line x1="586" y1="128" x2="640" y2="128" stroke="#5B9BD5" stroke-width="3"/><polygon points="95,169 95,187 104,178" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="113,169 113,187 104,178" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="140" y="158" width="380" height="11" fill="#C1C6C8" stroke="#4A5868" stroke-width="1.2"/><line x1="78" y1="178" x2="95" y2="178" stroke="#D5393D" stroke-width="4"/><line x1="113" y1="178" x2="556" y2="178" stroke="#D5393D" stroke-width="3"/><rect x="556" y="166" width="30" height="24" rx="5" fill="#EEF0F2" stroke="#041E41" stroke-width="2"/><text x="571" y="183" text-anchor="middle" class="ft b">T</text><line x1="586" y1="178" x2="640" y2="178" stroke="#5B9BD5" stroke-width="3"/><polygon points="95,219 95,237 104,228" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="113,219 113,237 104,228" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="140" y="208" width="380" height="11" fill="#C1C6C8" stroke="#4A5868" stroke-width="1.2"/><line x1="78" y1="228" x2="95" y2="228" stroke="#D5393D" stroke-width="4"/><line x1="113" y1="228" x2="556" y2="228" stroke="#D5393D" stroke-width="3"/><rect x="556" y="216" width="30" height="24" rx="5" fill="#EEF0F2" stroke="#041E41" stroke-width="2"/><text x="571" y="233" text-anchor="middle" class="ft b">T</text><line x1="586" y1="228" x2="640" y2="228" stroke="#5B9BD5" stroke-width="3"/><text x="330" y="44" text-anchor="middle" class="ft">process line, with a tracer running along it</text><text x="571" y="262" text-anchor="middle" class="ft b">one trap per tracer</text><text x="104" y="262" text-anchor="middle" class="ft b">one valve per tracer</text></svg></div>
+          <div class="prose" style="margin-top:12px">
+            <p><b>One trap station, in flow order:</b> an inlet block valve, a strainer with a blowdown valve to clear out dirt, the trap, a test valve, and an outlet block valve. The block valves let you change out a trap without shutting down the manifold.</p>
+          </div>
+          <div style="margin-top:10px"><svg viewBox="0 0 760 200" class="fig-svg" role="img" aria-label="One trap station in flow order: inlet block valve, strainer with blowdown, trap, test valve, outlet block valve"><line x1="20" y1="78" x2="330" y2="78" stroke="#D5393D" stroke-width="5"/><line x1="380" y1="78" x2="740" y2="78" stroke="#5B9BD5" stroke-width="5"/><polygon points="728,70 744,78 728,86" fill="#041E41"/><polygon points="77,65 77,91 90,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="103,65 103,91 90,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="190" y="64" width="40" height="28" rx="6" fill="#EEF0F2" stroke="#041E41" stroke-width="2"/><line x1="214" y1="88" x2="244" y2="122" stroke="#7F7F7F" stroke-width="10"/><polygon points="242,122 242,138 250,130" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="258,122 258,138 250,130" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><rect x="330" y="56" width="50" height="44" rx="10" fill="#EEF0F2" stroke="#041E41" stroke-width="2.5"/><text x="355" y="83" text-anchor="middle" class="ft b">TRAP</text><line x1="480" y1="78" x2="480" y2="118" stroke="#5B9BD5" stroke-width="5"/><polygon points="471,118 489,118 480,128" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="471,138 489,138 480,128" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="597,65 597,91 610,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><polygon points="623,65 623,91 610,78" fill="#1D7A46" stroke="#041E41" stroke-width="1.8"/><circle cx="90" cy="26" r="13" fill="#FFB819"/><text x="90" y="31" text-anchor="middle" class="ft b">1</text><text x="90" y="170" text-anchor="middle" class="ft b">Inlet block</text><text x="90" y="187" text-anchor="middle" class="ft">valve</text><circle cx="220" cy="26" r="13" fill="#FFB819"/><text x="220" y="31" text-anchor="middle" class="ft b">2</text><text x="220" y="170" text-anchor="middle" class="ft b">Strainer</text><text x="220" y="187" text-anchor="middle" class="ft">with blowdown</text><circle cx="355" cy="26" r="13" fill="#FFB819"/><text x="355" y="31" text-anchor="middle" class="ft b">3</text><text x="355" y="170" text-anchor="middle" class="ft b">Trap</text><circle cx="480" cy="26" r="13" fill="#FFB819"/><text x="480" y="31" text-anchor="middle" class="ft b">4</text><text x="480" y="170" text-anchor="middle" class="ft b">Test valve</text><text x="480" y="187" text-anchor="middle" class="ft">crack it and look</text><circle cx="610" cy="26" r="13" fill="#FFB819"/><text x="610" y="31" text-anchor="middle" class="ft b">5</text><text x="610" y="170" text-anchor="middle" class="ft b">Outlet block</text><text x="610" y="187" text-anchor="middle" class="ft">valve</text></svg></div>
+          <div class="prose" style="margin-top:12px">
+            <p><b>The test valve</b> lets you see what the trap is passing.</p>
+          </div>
+          <div class="callout warn" style="margin-top:10px"><strong>Before you crack it:</strong> stand to the side, out of the discharge path, and wear your gloves and face shield. Whatever comes out is scalding.</div>
+          <div class="prose" style="margin-top:10px">
+            <p>Crack it open and look. A lazy, wispy cloud is flash steam, which is normal: hot condensate boiling off as its pressure drops. A hard, clear jet right at the outlet, turning white a few inches out, is live steam blowing through.</p>
+          </div>
+        </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" style="display:grid;gap:12px"><h3>You try it: check the trap</h3><p style="max-width:72ch">Pick a job from the list. Click <b>Before</b> and <b>After</b> to shoot each spot with the pyrometer, and press <b>Listen</b> if you want a second opinion. Then call it. Job 6 is a whole manifold: click a trap to pick it, check it, call it, then move to the next. These are teaching values; your instructor may give you others. Get all six jobs right to finish this station.</p>
+<div class="row"><label for="trJob" style="font-weight:bold;color:var(--navy)">Job</label><select id="trJob" class="hk-sel"></select></div>
+<p id="trTask" class="hk-task"></p>
+<svg id="trSvg" viewBox="0 18 760 312" class="fig-svg hk-svg" role="group" aria-label="Steam trap check"></svg>
+<div class="row"><button type="button" class="btn" id="trBefore">🎯 Before</button><button type="button" class="btn" id="trAfter">🎯 After</button><button type="button" class="btn" id="trListen">👂 Listen</button><button type="button" class="btn" id="trReset">Reset this job</button></div>
+<p id="trRead" style="font-size:.98em"></p>
+<div class="row" role="group" aria-label="Your call" id="trCall"></div>
+<p id="trMsg" class="fb" aria-live="polite"></p><p id="trWhy" class="hk-why" hidden></p><p id="trCount" style="font-size:.95em"></p></div></div>
+      </div>
+    </details>
+
+    <!-- 7 MANIFOLD -->
+    <details class="station" id="manifold" data-title="Instrument manifolds, seals, and filled lines">
+      <summary><span class="sn">07</span><h2>Instrument manifolds, seals, and filled lines</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="sub-tabs rt-tabs" role="group" aria-label="Read, simulator, or math"><button type="button" class="btn" data-rt="read" aria-pressed="true">📖 Read</button><button type="button" class="btn" data-rt="sim" aria-pressed="false">🔧 Manifold</button><button type="button" class="btn" data-rt="try" aria-pressed="false">✍ Seal math</button></div>
+        <div class="rt" data-rt="read">
+        <div class="box">
+          <h3 style="margin-bottom:8px">Why the order matters</h3>
+          <div class="prose"><p>Lecture 4 gave the steps for taking a DP transmitter out of service. Here's the reason behind each one.</p></div>
+          <table class="std" style="margin-top:10px;max-width:860px"><caption class="sr-only">Removal steps and reasons</caption>
+            <thead><tr><th scope="col">Step</th><th scope="col">Why</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. Close the H block</b></td><td>The high side is cut off from the process. L is still open, so the transmitter still has the process on one side.</td></tr>
+              <tr><td><b>2. Open the equalizer</b></td><td>H and L join, so both sides settle at the same, lower L-side pressure. The sensor never sees a one-sided push.</td></tr>
+              <tr><td><b>3. Close the L block</b></td><td>Now the transmitter is fully isolated, with equal pressure on both sides.</td></tr>
+              <tr><td><b>4. Open the bleed</b></td><td>Vents the trapped pressure to a safe place: zero energy state. Tag the block valves.</td></tr>
+            </tbody>
+          </table>
+          <div class="prose" style="margin-top:10px">
+            <p><b>Back in service:</b> close the bleed, open the L block, close the equalizer, then open the H block. The transmitter fills at the lower pressure, so it never sees more than its normal difference.</p>
+            <p><b>Zero check at line pressure:</b> after step 2, both sides sit at line pressure and the reading should be zero. That's the best zero check you can get, because it includes the static pressure effect (Station 2).</p>
+          </div>
+        </div>
+        <div class="callout warn"><strong>The golden rule:</strong> never open the equalizer with both blocks open. Process flows from H to L right through the manifold, washing out filled lines and seals. On a steam line, Kuphaldt did this once: the steam overheated the equalizing valve until it seized open, and he had to find and shut a valve back at the process pipe. And never open the bleed while a block is open: that vents live process.</div>
+        <div class="box">
+          <h3 style="margin-bottom:8px">Seals and filled lines: the head counts</h3>
+          <div class="prose">
+            <p>A remote seal's capillary and a filled impulse line are both columns of liquid, so they add head, figured with the fill's own specific gravity:</p>
+          </div>
+          <div class="formula" style="white-space:pre-line;margin-top:8px">offset (psi) = 0.433 psi/ft × SG × height (ft)
+Instrument below the seal or tap: reads HIGH by the offset
+Instrument above the seal or tap: reads LOW by the offset</div>
+          <div class="prose" style="margin-top:8px">
+            <p><b>Kuphaldt's example:</b> 12 ft × 0.433 psi/ft × 0.93 = 4.83 psi; his exact density gives 4.86 psi. For a 0–50 psi process with the gauge below the seal, calibrate the instrument 4.86–54.86 psi.</p>
+            <p>Typical fills: silicone oil, SG about 0.93 to 0.97; water, 1.00; glycerin, about 1.26.</p>
+          </div>
+        </div>
+        </div>
+        <div class="rt" data-rt="sim" hidden>
+          <div class="box alt" style="display:grid;gap:12px">
+            <h3>Run the manifold</h3>
+            <p style="max-width:72ch">A 3-valve manifold with a bleed on the transmitter. Click a valve (or tab to it and press Enter) to open or shut it. Do both jobs in the safe order. A wrong move is explained and undone, so you can keep going. Red lines are at process pressure, orange is trapped pressure, and gray is vented.</p>
+            <div class="row" role="group" aria-label="Job"><button type="button" class="btn" data-job="out" aria-pressed="true">Job 1: Take it out of service</button><button type="button" class="btn" data-job="in" aria-pressed="false">Job 2: Put it back in service</button><button type="button" class="btn" id="mfReset">Reset this job</button></div>
+            <div class="mf-wrap"><svg id="mfSvg" viewBox="-10 0 610 380" class="fig-svg" role="group" aria-label="Valve manifold simulator"></svg>
+              <div class="mf-side"><p id="mfGoal" style="font-weight:bold;color:var(--navy)"></p><ol id="mfSteps" class="mf-steps"></ol><p id="mfMsg" class="fb" aria-live="polite"></p><p id="mfDone" style="font-size:.95em"></p></div></div>
+          </div>
+        </div>
+        <div class="rt" data-rt="try" hidden><div class="box alt" id="pracSeal"></div></div>
+      </div>
+    </details>
+
+    <!-- 8 TERMS -->
+    <details class="station" id="terms" data-title="Key terms">
+      <summary><span class="sn">08</span><h2>Key terms match-up</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>These are terms from both Week 3 lectures and this page. Click a term, then click the definition that fits. When every term has a match, press <b>Check matches</b>. Clear a round on the first try to earn three stars.</p></div>
+        <div id="matchTerms"></div>
+      </div>
+    </details>
+
+    <!-- 9 QUIZ -->
+    <details class="station" id="quiz" data-title="Final check">
+      <summary><span class="sn">09</span><h2>Final check</h2><span class="ck" aria-hidden="true">✓</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="st-body">
+        <div class="prose"><p>Fourteen questions covering the whole week. Answer them all, then check. Each one explains the right answer. Get 12 or more right to finish.</p></div>
+        <form class="quiz" id="quizForm"></form>
+        <div class="row"><button class="btn primary" id="quizCheck">Check answers</button><button class="btn" id="quizReset">Start over</button><span class="score" id="quizScore" aria-live="polite"></span></div>
+        <div class="box alt" style="display:grid;gap:10px">
+          <h3>Explain it simply</h3>
+          <p style="max-width:72ch">The textbook's author says the best way to learn is to explain an idea as simply as you can without getting it wrong. Pick one idea from this week (why the equalizer opens before the L block closes, why the gas law needs absolute units, how a steam trap tells steam from water, or why ½ in tube won't fit ½ in pipe) and explain it below in plain words. Your notes stay in this browser.</p>
+          <label for="reflect" class="sr-only">Your explanation</label>
+          <textarea id="reflect" placeholder="The equalizer opens before the L block closes because..."></textarea>
+          <div class="row"><button class="btn" id="copyReflect">Copy my explanation</button><span id="copyMsg" class="fb" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    <p><b>Source and credit.</b> Parts of this page are adapted from Tony R. Kuphaldt, <i>Lessons In Industrial Instrumentation</i>, Version 2.33: Chapter 2 (section 2.11, "Elementary fluid mechanics"), Chapter 8, "Instrument connections," and Chapter 19, "Continuous pressure measurement." Get the latest revision free at <a href="https://www.ibiblio.org/kuphaldt/socratic/sinst/">ibiblio.org</a>. The textbook is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.</p>
+    <p style="margin-top:6px">Thread pitches from published NPT and BSP thread charts. Tube fitting make-up from Swagelok and Parker installation instructions. Propane vapor pressures from the FAA <i>Balloon Flying Handbook</i>, Appendix A. Stabilog history from Foxboro company history. Strain gauge example from the Strain Measurement video shown in Lecture 3. The activities, wording, drawings, and history notes were written for IET 1113 and are not part of the original text. Page design and interactive engines adapted from the Week 2 Deeper Dig.</p>
+  </footer>
+</div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const PFX="w3r1:";
+const store={get(k,d){try{const v=localStorage.getItem(PFX+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v));}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== accordion + progress ===== */
+const panels=$$("details.station");
+const done=store.get("done",{});
+panels.forEach((p,i)=>{
+  const next=panels[i+1];
+  const f=document.createElement("div"); f.className="foot";
+  f.innerHTML=`<label class="done-row"><input type="checkbox" data-done="${p.id}"> Mark this station done</label><div class="pn">${next?`<button type="button" class="btn primary" data-next="${next.id}">Next: ${esc(next.dataset.title)} →</button>`:`<button type="button" class="btn" data-next="">Close this station</button>`}</div>`;
+  p.querySelector(".st-body").appendChild(f);
+  p.addEventListener("toggle",()=>{ if(!p.open) return; panels.forEach(o=>{ if(o!==p&&o.open) o.open=false; }); });
+});
+function openSection(id){const t=document.getElementById(id); if(!t) return; t.open=true; t.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}); t.querySelector("summary").focus({preventScroll:true});}
+$$("[data-next]").forEach(b=>b.addEventListener("click",()=>{const cur=b.closest("details.station"); cur.open=false; if(b.dataset.next) openSection(b.dataset.next); else cur.scrollIntoView({block:"nearest"});}));
+function renderProgress(){let n=0; panels.forEach(p=>{const d=!!done[p.id]; if(d)n++; p.classList.toggle("done",d);}); $("#progText").textContent=`${n} of ${panels.length} done`; $("#progBar").style.width=(n/panels.length*100)+"%";}
+$$("[data-done]").forEach(cb=>{cb.checked=!!done[cb.dataset.done]; cb.addEventListener("change",()=>{done[cb.dataset.done]=cb.checked; store.set("done",done); renderProgress();});});
+function markDone(id){ if(!done[id]){ done[id]=true; store.set("done",done); const cb=document.querySelector(`[data-done="${id}"]`); if(cb) cb.checked=true; renderProgress(); } }
+renderProgress();
+
+/* ===== generic SORT engine ===== */
+function makeSort(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const best=store.get(cfg.key+"Best",cfg.rounds.map(()=>0));
+  const ZN=Object.fromEntries(cfg.zones.map(z=>[z.k,`${z.t}${z.v?" ("+z.v.toLowerCase()+")":""}`]));
+  let R=0;
+  const ns=r=>({place:{},right:{},wrong:{},checks:0,sel:null,complete:false,order:shuffle(cfg.rounds[r].cards.map(c=>c.id))});
+  const SS=cfg.rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0 / 0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <p data-r="note" style="font-size:.92em;color:var(--muted)"></p>
+  <div class="banner" data-r="banner" hidden></div>
+  <div><span class="label">Cards to sort</span><div class="pool" data-r="pool" aria-label="Cards not yet placed"></div></div>
+  <div class="zones auto" data-r="zones"></div>
+  <div class="row"><button class="btn primary" data-r="check">Check my sort</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const cardById=id=>cfg.rounds[R].cards.find(c=>c.id===id);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const st=SS[R], RD=cfg.rounds[R];
+    const rb=q("rb"); rb.innerHTML="";
+    if(cfg.rounds.length>1) cfg.rounds.forEach((r,i)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",i===R);b.textContent=`Round ${i+1}${best[i]?" "+starStr(best[i]):""}`;b.addEventListener("click",()=>{R=i;render();});rb.appendChild(b);});
+    q("note").textContent=RD.note||"";
+    const mk=id=>{
+      const c=cardById(id), b=document.createElement("button"); b.type="button"; b.className="scard";
+      if(st.sel===id) b.classList.add("sel");
+      if(st.right[id]){b.classList.add("right"); if(c.note) b.classList.add("note");} else if(st.wrong[id]) b.classList.add("wrong");
+      const mark=st.right[id]?`<span class="mk ok" aria-hidden="true">✓</span>`:st.wrong[id]?`<span class="mk no" aria-hidden="true">✗</span>`:"";
+      b.innerHTML=`<span>${mark}${esc(c.t)}</span>${c.sys?`<span class="sys">${esc(c.sys)}</span>`:""}<span class="why">${esc(c.w)}</span>`;
+      const where=st.place[id]?`placed in ${ZN[st.place[id]]}`:"not placed";
+      b.setAttribute("aria-label",`${c.t}. ${st.right[id]?"Correct, ":st.wrong[id]?"Not right, move it. ":""}${where}.`);
+      b.setAttribute("aria-pressed",st.sel===id);
+      if(!st.right[id]&&!st.complete){ b.draggable=true;
+        b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",rootId+"|"+id);e.dataTransfer.effectAllowed="move";b.classList.add("dragging");});
+        b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+      } else b.setAttribute("aria-disabled","true");
+      b.addEventListener("click",e=>{e.stopPropagation(); if(st.right[id]||st.complete) return; st.sel=st.sel===id?null:id; if(st.sel) say(`${c.t} selected. Now choose a box.`); render();});
+      return b;
+    };
+    const pool=q("pool"); pool.innerHTML="";
+    st.order.filter(id=>!st.place[id]).forEach(id=>pool.appendChild(mk(id)));
+    pool.classList.toggle("empty",!pool.children.length);
+    const zw=q("zones"); zw.innerHTML="";
+    cfg.zones.forEach(z=>{
+      const d=document.createElement("div"); d.className="zone"; d.setAttribute("role","group"); d.setAttribute("aria-label",ZN[z.k]);
+      if(st.sel) d.classList.add("armed");
+      const h=document.createElement("button"); h.type="button"; h.className="zone-head";
+      h.innerHTML=`${z.v?`<span class="vb">${esc(z.v)}</span>`:""}${esc(z.t)}`;
+      h.setAttribute("aria-label",st.sel?`Put ${cardById(st.sel).t} in ${ZN[z.k]}`:ZN[z.k]);
+      d.appendChild(h);
+      const cw=document.createElement("div"); cw.className="zone-cards";
+      RD.cards.filter(c=>st.place[c.id]===z.k).forEach(c=>cw.appendChild(mk(c.id)));
+      d.appendChild(cw);
+      d.addEventListener("click",()=>{ if(st.sel) place(st.sel,z.k); });
+      d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over");});
+      d.addEventListener("dragleave",()=>d.classList.remove("over"));
+      d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id))place(id,z.k);});
+      zw.appendChild(d);
+    });
+    pool.ondragover=e=>e.preventDefault();
+    pool.ondrop=e=>{e.preventDefault();const [rid,id]=(e.dataTransfer.getData("text/plain")||"").split("|");if(rid===rootId&&cardById(id)&&!st.right[id]){delete st.place[id];delete st.wrong[id];render();}};
+    pool.onclick=()=>{ if(st.sel&&st.place[st.sel]){ delete st.place[st.sel]; delete st.wrong[st.sel]; st.sel=null; render(); } };
+    const n=RD.cards.length, ok=RD.cards.filter(c=>st.right[c.id]).length;
+    q("score").textContent=`${ok} / ${n}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]); q("best").setAttribute("aria-label",`Best: ${best[R]} of 3 stars`);
+    const ban=q("banner");
+    if(st.complete){
+      const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=SS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${cfg.rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();});
+    } else ban.hidden=true;
+  }
+  function place(id,zk){const st=SS[R]; if(st.right[id]||st.complete) return; st.place[id]=zk; delete st.wrong[id]; st.sel=null; say(`${cardById(id).t} placed in ${ZN[zk]}.`); q("fb").textContent=""; q("fb").className="fb"; render();}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=SS[R], RD=cfg.rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=RD.cards.filter(c=>!st.place[c.id]).length;
+      if(open){fb.className="fb no";fb.textContent=`Place all ${RD.cards.length} cards first. ${open} still in the pile.`;say(fb.textContent);return;}
+      st.checks++;
+      RD.cards.forEach(c=>{ if(st.right[c.id]) return; if(c.z.includes(st.place[c.id])){st.right[c.id]=true;delete st.wrong[c.id];} else st.wrong[c.id]=true; });
+      const ok=RD.cards.filter(c=>st.right[c.id]).length;
+      if(ok===RD.cards.length){
+        st.complete=true; const s=st.checks===1?3:st.checks===2?2:1;
+        if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);}
+        fb.className="fb ok"; fb.textContent=`All ${RD.cards.length} sorted correctly!`;
+        if(cfg.onDone && best.every(b=>b>0)) cfg.onDone();
+      } else { fb.className="fb no"; fb.textContent=`${ok} of ${RD.cards.length} correct. Cards marked ✗ say why. Move them and check again.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){SS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+
+/* ===== generic MATCH engine ===== */
+function makeMatch(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const V=cfg.items, rounds=cfg.rounds, L="ABCDEFGH";
+  const best=store.get(cfg.key+"Best",rounds.map(()=>0));
+  let R=0;
+  const ns=r=>{let o; do{o=shuffle(rounds[r]);}while(rounds[r].length>1&&o.every((v,i)=>v===rounds[r][i])); return {defOrder:o,pairs:{},right:{},wrong:{},checks:0,selT:null,selD:null,complete:false};};
+  const MS=rounds.map((_,r)=>ns(r));
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="match-top"><div class="row" role="group" aria-label="Choose a round" data-r="rb"></div>
+  <div class="scoreboard"><div class="stat"><span class="label">Correct</span><strong data-r="score">0</strong></div><div class="stat"><span class="label">Checks</span><strong data-r="checks">0</strong></div><div class="stat"><span class="label">Best</span><strong class="stars" data-r="best">☆☆☆</strong></div></div></div>
+  <div class="banner" data-r="banner" hidden></div>
+  <div class="match-grid"><div class="mcol"><span class="label">${esc(cfg.leftLabel||"Terms")}</span><div class="mcol" data-r="terms"></div></div><div class="mcol"><span class="label">${esc(cfg.rightLabel||"Definitions")}</span><div class="mcol" data-r="defs"></div></div></div>
+  <div class="row"><button class="btn primary" data-r="check">Check matches</button><button class="btn" data-r="reset">Start this round over</button><span class="fb" data-r="fb" aria-live="polite"></span></div>
+  <p class="sr-only" data-r="live" aria-live="polite"></p>`;
+  const q=n=>root.querySelector(`[data-r="${n}"]`);
+  const say=m=>{q("live").textContent=m;};
+  function render(){
+    const rb=q("rb"); rb.innerHTML="";
+    if(rounds.length>1) rounds.forEach((_,r)=>{const b=document.createElement("button");b.className="btn";b.setAttribute("aria-pressed",r===R);b.textContent=`Round ${r+1}${best[r]?" "+starStr(best[r]):""}`;b.addEventListener("click",()=>{R=r;render();});rb.appendChild(b);});
+    const st=MS[R], terms=rounds[R];
+    const pairOfDef={}; Object.entries(st.pairs).forEach(([t,d])=>pairOfDef[d]=+t);
+    const T=q("terms"); T.innerHTML="";
+    terms.forEach(t=>{
+      const [name,abbr]=V[t], d=st.pairs[t];
+      const b=document.createElement("button"); b.type="button"; b.className="mitem";
+      if(st.selT===t) b.classList.add("sel"); if(d!==undefined) b.classList.add("paired");
+      if(st.right[t]) b.classList.add("right"); else if(st.wrong[t]) b.classList.add("wrong");
+      const Lt=d!==undefined?L[st.defOrder.indexOf(d)]:"?";
+      const status=st.right[t]?"Correct":st.wrong[t]?"Not a match. Pick again.":d!==undefined?`Matched to ${Lt}`:"No match yet";
+      b.innerHTML=`<span class="tag" aria-hidden="true">${st.right[t]?"✓":st.wrong[t]?"✗":Lt}</span><span><span class="t">${esc(name)}${abbr?` (${esc(abbr)})`:""}</span><span class="sub">${status}</span></span>`;
+      b.setAttribute("aria-label",`${name}. ${status}.`); b.setAttribute("aria-pressed",st.selT===t);
+      b.addEventListener("click",()=>{ if(st.right[t]||st.complete) return; if(st.selD!==null) pair(t,st.selD); else {st.selT=st.selT===t?null:t; if(st.selT!==null) say(`${name} selected. Now choose its match.`);} render(); });
+      T.appendChild(b);
+    });
+    const D=q("defs"); D.innerHTML="";
+    st.defOrder.forEach((d,i)=>{
+      const b=document.createElement("button"); b.type="button"; b.className="mitem"; const owner=pairOfDef[d];
+      if(st.selD===d) b.classList.add("sel");
+      if(owner!==undefined){ b.classList.add("paired"); if(st.right[owner]) b.classList.add("right"); else if(st.wrong[owner]) b.classList.add("wrong"); }
+      b.innerHTML=`<span class="tag" aria-hidden="true">${L[i]}</span><span><span class="d">${esc(V[d][2])}</span>${owner!==undefined?`<span class="sub">Matched: ${esc(V[owner][0])}</span>`:""}</span>`;
+      b.setAttribute("aria-label",`Choice ${L[i]}: ${V[d][2]}`); b.setAttribute("aria-pressed",st.selD===d);
+      b.addEventListener("click",()=>{ if(st.complete) return; if(owner!==undefined&&st.right[owner]) return; if(st.selT!==null) pair(st.selT,d); else {st.selD=st.selD===d?null:d; if(st.selD!==null) say(`Choice ${L[i]} selected. Now choose its term.`);} render(); });
+      D.appendChild(b);
+    });
+    q("score").textContent=`${terms.filter(t=>st.right[t]).length} / ${terms.length}`; q("checks").textContent=st.checks;
+    q("best").textContent=starStr(best[R]);
+    const ban=q("banner");
+    if(st.complete){ const s=st.checks===1?3:st.checks===2?2:1; ban.hidden=false;
+      const nextR=MS.findIndex((x,i)=>i!==R&&!x.complete&&!best[i]);
+      ban.innerHTML=`<span class="stars" aria-hidden="true">${starStr(s)}</span><span><b>${rounds.length>1?"Round "+(R+1)+" cleared":"Cleared"}</b> in ${st.checks} check${st.checks>1?"s":""} (${s} of 3 stars).</span>${nextR>=0?`<button class="btn primary" data-r="go">Play round ${nextR+1}</button>`:""}<button class="btn" data-r="replay">Play again</button>`;
+      const g=q("go"); if(g) g.addEventListener("click",()=>{R=nextR;render();});
+      q("replay").addEventListener("click",()=>{MS[R]=ns(R);q("fb").textContent="";render();});
+    } else ban.hidden=true;
+  }
+  function pair(t,d){const st=MS[R]; Object.keys(st.pairs).forEach(k=>{ if(st.pairs[k]===d&&!st.right[k]) delete st.pairs[k]; }); st.pairs[t]=d; delete st.wrong[t]; st.selT=null; st.selD=null; say(`${V[t][0]} matched.`); q("fb").textContent=""; q("fb").className="fb";}
+  root.addEventListener("click",e=>{
+    const t=e.target.closest("[data-r]"); if(!t) return;
+    if(t.dataset.r==="check"){
+      const st=MS[R], terms=rounds[R], fb=q("fb"); if(st.complete) return;
+      const open=terms.filter(x=>!st.right[x]&&st.pairs[x]===undefined).length;
+      if(open){fb.className="fb no";fb.textContent=`Match all ${terms.length} first. ${open} still need a match.`;return;}
+      st.checks++;
+      terms.forEach(x=>{ if(st.right[x]) return; if(st.pairs[x]===x) st.right[x]=true; else st.wrong[x]=true; });
+      const ok=terms.filter(x=>st.right[x]).length;
+      if(ok===terms.length){ st.complete=true; const s=st.checks===1?3:st.checks===2?2:1; if(s>best[R]){best[R]=s;store.set(cfg.key+"Best",best);} fb.className="fb ok"; fb.textContent=`All ${terms.length} correct!`; if(cfg.onDone&&best.every(b=>b>0)) cfg.onDone(); }
+      else { fb.className="fb no"; fb.textContent=`${ok} of ${terms.length} correct. Items marked ✗ need a new match.`; }
+      say(fb.textContent); render();
+    }
+    if(t.dataset.r==="reset"){MS[R]=ns(R);q("fb").textContent="";q("fb").className="fb";render();}
+  });
+  render();
+  return {isDone:()=>best.every(b=>b>0)};
+}
+/* ===== Read / Try it tabs ===== */
+function rtOrder(st){return Array.from(st.querySelectorAll(".rt-tabs .btn")).map(b=>b.dataset.rt);}
+function rtName(st,k){const b=st.querySelector(`.rt-tabs .btn[data-rt="${k}"]`);return b?b.textContent.replace(/^[^A-Za-z]+/,"").trim():k;}
+function setRT(st,which){st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rt===which));
+  st.querySelectorAll(".rt").forEach(p=>p.hidden=p.dataset.rt!==which);
+  const nb=st.querySelector(".foot [data-next]"); if(!nb) return;
+  if(!nb.dataset.orig) nb.dataset.orig=nb.textContent;
+  const o=rtOrder(st), i=o.indexOf(which);
+  nb.textContent=i<o.length-1?`Next: ${rtName(st,o[i+1])} →`:nb.dataset.orig;}
+$$("details.station").forEach(st=>{
+  if(!st.querySelector(".rt-tabs")) return;
+  st.querySelectorAll(".rt-tabs .btn").forEach(b=>b.addEventListener("click",()=>setRT(st,b.dataset.rt)));
+  st.querySelector(".foot").addEventListener("click",e=>{
+    const nb=e.target.closest("[data-next]"); if(!nb) return;
+    const o=rtOrder(st), cur=o.find(k=>!st.querySelector(`.rt[data-rt="${k}"]`).hidden), i=o.indexOf(cur);
+    if(i>=o.length-1) return;
+    e.stopPropagation(); e.preventDefault(); setRT(st,o[i+1]);
+    st.querySelector(".rt-tabs").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});},true);
+  setRT(st,"read");
+});
+$$("details.station").forEach(st=>st.addEventListener("toggle",()=>{ if(st.open){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>st.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"}))); return; }
+  if(st.querySelector(".rt-tabs")) setRT(st,"read");
+  st.querySelectorAll(".tryopen").forEach(b=>{b.nextElementSibling.hidden=true;b.setAttribute("aria-expanded","false");b.textContent="✍ Ready? Try it ▸";b.classList.add("primary");});}));
+$$(".tryopen").forEach(b=>b.addEventListener("click",()=>{const act=b.nextElementSibling; const open=act.hidden; act.hidden=!open;
+  b.setAttribute("aria-expanded",open); b.textContent=open?"✍ Hide activity ▾":"✍ Ready? Try it ▸"; b.classList.toggle("primary",!open);}));
+/* ===== PRACTICE engine (number answers, generated problems) ===== */
+const fmt=(v,d=2)=>Number(v.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function makePractice(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const need=cfg.need||5;
+  let right=store.get(cfg.key+"Right",0), mode="mix", cur=null, tries=0;
+  root.style.display="grid"; root.style.gap="12px";
+  root.innerHTML=`${cfg.title?`<h3>${esc(cfg.title)}</h3>`:""}${cfg.intro?`<div class="prose"><p>${cfg.intro}</p></div>`:""}
+  <div class="row" role="group" aria-label="Problem type" data-p="modes"></div>
+  ${cfg.ref?`<div class="formula" style="white-space:pre-line">${cfg.ref}</div>`:""}
+  <div class="box" style="display:grid;gap:10px">
+    <p data-p="q" style="max-width:72ch"></p>
+    <div class="row"><label class="sr-only" for="${rootId}In">Your answer</label><input id="${rootId}In" data-p="in" type="text" inputmode="decimal" autocomplete="off" style="width:9em;padding:8px 10px;border:1px solid var(--line,#c9ced6);border-radius:6px;font-size:1em"><span data-p="unit" style="font-weight:600"></span>
+    <button class="btn primary" data-p="check">Check</button><button class="btn" data-p="work">Show work</button><button class="btn" data-p="new">New problem</button></div>
+    <span class="fb" data-p="fb" aria-live="polite"></span>
+    <pre data-p="wk" hidden style="white-space:pre-wrap;margin:0;font:inherit;background:var(--soft,#f4f6f9);padding:10px;border-radius:6px"></pre>
+  </div>
+  <p data-p="count" style="font-size:.95em"></p>`;
+  const q=n=>root.querySelector(`[data-p="${n}"]`);
+  const modes=q("modes");
+  [["mix","Mixed"]].concat(cfg.gens.map((g,i)=>[String(i),g.label])).forEach(([k,l])=>{const b=document.createElement("button");b.className="btn";b.dataset.m=k;b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.addEventListener("click",()=>{mode=k;modes.querySelectorAll(".btn").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));next();});modes.appendChild(b);});
+  function count(){q("count").textContent=right>=need?`✓ ${need} or more correct. This activity is done; keep practicing if you like.`:`Correct so far: ${right} of ${need} needed.`;}
+  function next(){const g=mode==="mix"?pick(cfg.gens):cfg.gens[+mode]; cur=g.make(); tries=0;
+    q("q").innerHTML=cur.q; q("unit").textContent=cur.unit; q("in").value=""; q("fb").textContent=""; q("fb").className="fb"; q("wk").hidden=true; q("wk").textContent=cur.work;}
+  function check(){const raw=q("in").value.replace(/,/g,"").trim(); const v=parseFloat(raw); const fb=q("fb");
+    if(raw===""||isNaN(v)){fb.className="fb no";fb.textContent="Type a number first.";return;}
+    tries++; const tol=Math.max(Math.abs(cur.ans)*(cur.tol||0.01),cur.abs||0.005);
+    if(Math.abs(v-cur.ans)<=tol){fb.className="fb ok";fb.textContent=`Right: ${fmt(cur.ans,cur.dp)} ${cur.unit}.`;
+      if(!cur.counted){cur.counted=true; right++; store.set(cfg.key+"Right",right); count(); if(right>=need&&cfg.onDone) cfg.onDone();}}
+    else{fb.className="fb no";fb.textContent=tries<2?"Not quite. Try again, or press Show work.":`The answer is ${fmt(cur.ans,cur.dp)} ${cur.unit}. Press Show work to see how.`; if(tries>=2) cur.counted=true;}}
+  q("check").addEventListener("click",check);
+  q("in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check();}});
+  q("work").addEventListener("click",()=>{q("wk").hidden=!q("wk").hidden;});
+  q("new").addEventListener("click",next);
+  next(); count();
+  if(right>=need&&cfg.onDone) cfg.onDone();
+}
+
+/* ===== CHOICE CHECK engine (pick one answer per item) ===== */
+function makeChoice(rootId,cfg){
+  const root=document.getElementById(rootId); if(!root) return;
+  const ans=store.get(cfg.key,{});
+  cfg.items.forEach((s,i)=>{
+    const d=document.createElement("div"); d.className="box sig";
+    d.innerHTML=`<p><b>${i+1}.</b> ${s.t}</p><div class="row" role="group" aria-label="Item ${i+1}">${s.o.map((o,j)=>`<button class="btn" data-a="${j}">${esc(o)}</button>`).join("")}<span class="fb" aria-live="polite"></span></div><p class="why">${esc(s.w)}</p>`;
+    const answer=a=>{const fb=d.querySelector(".fb");d.classList.add("answered");d.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===a));
+      if(a===s.a){fb.className="fb ok";fb.textContent="Right.";}else{fb.className="fb no";fb.textContent="Not this time. Read why below.";}
+      ans[i]=a;store.set(cfg.key,ans);if(cfg.items.every((x,j)=>ans[j]===x.a)&&cfg.onDone)cfg.onDone();};
+    d.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.a)));
+    root.appendChild(d); if(ans[i]!==undefined) answer(ans[i]);
+  });
+}
+
+/* ===== 2 INSIDE ===== */
+makeChoice("chkInside",{key:"inside",items:[
+  {t:"A sensor's output is a frequency that rises as pressure stretches it. What kind of sensor is it?",o:["Strain gauge","Capacitance","Resonant","Force-balance"],a:2,w:"A resonant element vibrates faster under more tension, like a tightened guitar string. A strain gauge changes resistance, and a capacitance cell changes capacitance."},
+  {t:"In a capacitance cell, the sensing diaphragm moves toward the L-side plate. What happens to the two capacitances?",o:["Both rise","L side rises, H side falls","H side rises, L side falls","Both fall"],a:1,w:"Closer plates mean more capacitance. The L-side gap shrinks, so its capacitance rises; the H-side gap grows, so its capacitance falls. The electronics read the difference."},
+  {t:"A strain gauge bridge is balanced at 0 V. The gauge is stretched slightly. What does the output do?",o:["Stays at 0 V","Moves a few millivolts","Jumps to the supply voltage","Goes to 4 mA"],a:1,w:"A small resistance change unbalances the bridge by a few millivolts. In the example, 0.5 Ω out of 120 Ω gave about 5.2 mV."},
+  {t:"Why did the video's bridge circuit use a potentiometer?",o:["To amplify the output","To balance the bridge to 0 V","To protect the gauge from overpressure","To set the span"],a:1,w:"The fixed resistors didn't match, so the pot trimmed the bridge to about 0 V with the beam at rest. That's a zero adjustment."},
+  {t:"Both ports of a good DP transmitter see 600 psi. What should it read?",o:["600 psid","1,200 psid","0 psid","300 psid"],a:2,w:"It reads H minus L. The same pressure on both sides cancels: common-mode rejection."},
+  {t:"What is static (line) pressure on a DP transmitter?",o:["The pressure both ports share","The difference between the ports","The fill fluid's pressure","The air supply pressure"],a:0,w:"Static pressure is what both sides see. A good DP transmitter ignores it; a small shift in zero from it is the static pressure effect."},
+  {t:"Why do smart transmitters measure their own sensor temperature?",o:["To trip on high temperature","To set the span","To power the HART signal","To correct the reading for temperature"],a:3,w:"Heat changes a sensor's output too. Measuring the sensor's temperature lets the electronics take that error back out."},
+  {t:"An older electronic transmitter sends 10–50 mA. It reads 10 mA. Where is the measurement?",o:["50 % of range","0 % of range","A dead loop","100 % of range"],a:1,w:"Like 4–20 mA, the bottom of the range is a live zero: 10 mA is 0 %, 50 mA is 100 %."}
+],onDone:()=>markDone("inside")});
+
+/* ===== 3 JOBS: graphic hookup ===== */
+(function(){
+  const svg=document.getElementById("hkSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  const PORT={h:{x:350,y:134},l:{x:410,y:134}};
+  const COMMON=[{k:"vent",t:"Vent to atmosphere",p:0,x:90,y:96,up:true},{k:"vac",t:"Sealed vacuum cap",p:-14.7,x:670,y:96,up:true}];
+  const JOBS=[
+    {name:"Gauge pressure in an air header",task:"Read the <b>gauge pressure</b> in a compressed air header.",
+     taps:[{k:"hdr",t:"Air header tap",p:75,x:380,y:292}],h:"hdr",l:"vent",
+     why:"H to the header, L vented: 75 psig minus atmosphere reads 75 psi.",scene:"hdr"},
+    {name:"Pressure drop across a filter",task:"Read the <b>pressure drop across a filter</b>, so a rising signal warns that it's plugging.",
+     taps:[{k:"up",t:"Upstream of the filter",p:62,x:250,y:292},{k:"dn",t:"Downstream of the filter",p:57,x:510,y:292}],h:"up",l:"dn",
+     why:"H upstream, L downstream: 62 − 57 = 5 psid, and it grows as the filter loads.",scene:"filter"},
+    {name:"Vacuum in a tower",task:"Read the <b>vacuum</b> in a vacuum tower, so a deeper vacuum gives a bigger signal.",
+     taps:[{k:"twr",t:"Vacuum tower tap",p:-8,x:290,y:330,la:"end"}],h:"vent",l:"twr",
+     why:"H vented, tower on L: 0 − (−8) = 8 psi of vacuum, and it grows as the vacuum deepens.",scene:"tower"},
+    {name:"Absolute pressure",task:"Read the <b>absolute pressure</b> of a process line.",
+     taps:[{k:"proc",t:"Process line tap",p:15.3,x:380,y:292}],h:"proc",l:"vac",
+     why:"H to the process, L sealed at full vacuum: 15.3 psig − (−14.7 psig) = 30.0 psia.",scene:"abs"},
+    {name:"Level in an open tank",task:"Read the <b>level</b> in an open, vented tank.",
+     taps:[{k:"bot",t:"Tank bottom tap",p:4.33,x:240,y:412,la:"end"}],h:"bot",l:"vent",
+     why:"H to the bottom, L vented: the reading is the water's head, 10 ft × 0.433 psi/ft = 4.33 psi.",scene:"open"},
+    {name:"Level in a closed tank",task:"Read the <b>level</b> in a closed tank with 20 psig of gas on top.",
+     taps:[{k:"bot",t:"Tank bottom tap",p:24.33,x:240,y:412,la:"end"},{k:"top",t:"Tank top (gas space)",p:20,x:540,y:262,la:"start"}],h:"bot",l:"top",
+     why:"H to the bottom, L to the gas space: 24.33 − 20 = 4.33 psi. The gas is on both ports and cancels.",scene:"closed"}
+  ];
+  const solved=store.get("hkSolved",{});
+  let J=0, conn={h:null,l:null}, sel=null;
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  const tx=(x,y,s,cls,anc)=>{const t=el("text",{x,y,"text-anchor":anc||"middle",class:cls||"ft"});t.textContent=s;return t;};
+  const ends=()=>COMMON.concat(JOBS[J].taps);
+  const byK=k=>ends().find(e=>e.k===k);
+  const reading=()=>conn.h&&conn.l?byK(conn.h).p-byK(conn.l).p:null;
+  function scene(s){
+    const pipe=(y,x0,x1)=>el("rect",{x:x0,y:y-14,width:x1-x0,height:28,fill:"#C1C6C8",stroke:"#4A5868","stroke-width":2});
+    const stub=(x,y0,y1)=>el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:"#4A5868","stroke-width":6});
+    if(s==="hdr"||s==="abs"){pipe(340,40,720);stub(380,326,300);tx(600,376,s==="hdr"?"Compressed air header, 75 psig":"Process line, 30 psia (15.3 psig)","ft b");el("polygon",{points:"690,332 706,340 690,348",fill:"#4A5868"});}
+    if(s==="filter"){pipe(340,40,720);el("rect",{x:340,y:310,width:80,height:60,rx:6,fill:"#FFFFFF",stroke:"#041E41","stroke-width":2.5});
+      for(let i=0;i<5;i++)el("line",{x1:352+i*14,y1:316,x2:352+i*14,y2:364,stroke:"#7F7F7F","stroke-width":2});
+      tx(380,392,"Filter","ft b");stub(250,326,300);stub(510,326,300);tx(140,376,"Flow →","ft");tx(250,376,"62 psig","ft");tx(510,376,"57 psig","ft");}
+    if(s==="tower"){el("rect",{x:330,y:220,width:120,height:210,rx:40,fill:"#EEF0F2",stroke:"#041E41","stroke-width":2.5});el("line",{x1:300,y1:330,x2:330,y2:330,stroke:"#4A5868","stroke-width":6});
+      tx(390,300,"Vacuum","ft b");tx(390,318,"tower","ft b");tx(390,350,"−8 psig","ft");tx(390,368,"(about 16 inHg","ft");tx(390,384,"vacuum)","ft");}
+    if(s==="open"||s==="closed"){
+      el("rect",{x:270,y:300,width:240,height:130,fill:"#9DC3E6"});
+      if(s==="closed"){el("rect",{x:270,y:240,width:240,height:60,fill:"#F3F5F7"});tx(390,276,"gas, 20 psig","ft b");}
+      el("polyline",{points:s==="closed"?"270,240 270,430 510,430 510,240 270,240":"270,240 270,430 510,430 510,240",fill:"none",stroke:"#041E41","stroke-width":3});
+      el("line",{x1:250,y1:412,x2:270,y2:412,stroke:"#4A5868","stroke-width":6});
+      if(s==="closed")el("line",{x1:510,y1:262,x2:530,y2:262,stroke:"#4A5868","stroke-width":6});
+      el("line",{x1:440,y1:300,x2:440,y2:430,stroke:"#041E41","stroke-width":1.5,"stroke-dasharray":"4 3"});tx(448,370,"10 ft","ft b","start");tx(390,370,"water","ft");
+      if(s==="open")tx(390,228,"open to air","ft");}
+  }
+  function draw(){
+    svg.innerHTML="";
+    scene(JOBS[J].scene);
+    // vent + vacuum fixtures
+    el("path",{d:"M60 70 Q90 50 120 70",fill:"none",stroke:"#4A5868","stroke-width":4});el("line",{x1:90,y1:62,x2:90,y2:96,stroke:"#4A5868","stroke-width":6});tx(90,40,"Vent to atmosphere (0 psig)","ft b");
+    el("rect",{x:652,y:56,width:36,height:14,fill:"#041E41"});el("line",{x1:670,y1:70,x2:670,y2:96,stroke:"#4A5868","stroke-width":6});tx(670,40,"Sealed vacuum (0 psia)","ft b");
+    // transmitter
+    el("circle",{cx:380,cy:80,r:62,fill:"#EEF0F2",stroke:"#041E41","stroke-width":2.5});
+    el("rect",{x:338,y:48,width:84,height:34,rx:4,fill:"#041E41"});
+    const r=reading(); const d=tx(380,71,r===null?"– – –":`${fmt(r,2)} psi`,"ft lcd"); d.style.fill="#FFB819";
+    tx(380,106,"DP transmitter","ft");
+    // tubes
+    ["h","l"].forEach(pk=>{const k=conn[pk]; if(!k) return; const e=byK(k), P=PORT[pk];
+      const c1y=P.y+90, c2y=e.up?e.y+90:e.y-110;
+      el("path",{d:`M${P.x} ${P.y} C${P.x} ${c1y} ${e.x} ${c2y} ${e.x} ${e.y}`,fill:"none",stroke:pk==="h"?"#C9A227":"#3D5A80","stroke-width":6,"stroke-linecap":"round",opacity:.9});});
+    // endpoints
+    ends().forEach(e=>{const g=el("g",{class:"hk-end"+(sel?" armed":""),tabindex:0,role:"button","aria-label":`${e.t}, ${e.p} psig. ${sel?"Connect the "+sel.toUpperCase()+" tube here.":"Pick a port first."}`});
+      el("circle",{cx:e.x,cy:e.y,r:11,fill:"#FFFFFF",stroke:"#041E41","stroke-width":2.5},g);
+      if(JOBS[J].taps.includes(e)){const lb=e.la?tx(e.x+(e.la==="end"?-18:18),e.y+5,e.t,"ft b",e.la):tx(e.x,e.y-18,e.t,"ft b");g.appendChild(lb);}
+      const go=()=>{if(!sel)return; conn[sel]=e.k; sel=null; syncSel(); clearMsg(); draw();};
+      g.addEventListener("click",go); g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go();}});});
+    // ports
+    ["h","l"].forEach(pk=>{const P=PORT[pk];const g=el("g",{class:"hk-port"+(sel===pk?" sel":""),tabindex:0,role:"button","aria-label":`${pk.toUpperCase()} port${conn[pk]?", connected to "+byK(conn[pk]).t:""}. Press to choose where its tube goes.`});
+      el("circle",{cx:P.x,cy:P.y,r:14,fill:sel===pk?"#FFB819":(pk==="h"?"#C9A227":"#3D5A80"),stroke:"#041E41","stroke-width":2.5},g);
+      const t=tx(P.x,P.y+5,pk.toUpperCase(),"ft b");t.style.fill=sel===pk?"#041E41":"#FFFFFF";g.appendChild(t);
+      const go=()=>{sel=sel===pk?null:pk;draw();}; g.addEventListener("click",go); g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go();}});});
+    if(sel) tx(380,160,`Now click where the ${sel.toUpperCase()} tube goes.`,"ft b");
+  }
+  const H=document.getElementById("hkH"), L=document.getElementById("hkL"), JS=document.getElementById("hkJob");
+  function fillSel(){const o=`<option value="">Not connected</option>`+ends().map(e=>`<option value="${e.k}">${esc(e.t)}</option>`).join("");H.innerHTML=o;L.innerHTML=o;syncSel();}
+  function syncSel(){H.value=conn.h||"";L.value=conn.l||"";}
+  H.addEventListener("change",()=>{conn.h=H.value||null;clearMsg();draw();});
+  L.addEventListener("change",()=>{conn.l=L.value||null;clearMsg();draw();});
+  function fillJobs(){JS.innerHTML=JOBS.map((j,i)=>`<option value="${i}">${i+1}. ${esc(j.name)}${solved[i]?"  ✓":""}</option>`).join("");JS.value=J;}
+  JS.addEventListener("change",()=>{setJob(+JS.value);});
+  function clearMsg(){const m=document.getElementById("hkMsg");m.className="fb";m.textContent="";document.getElementById("hkWhy").hidden=true;}
+  function count(){const n=Object.keys(solved).length;document.getElementById("hkCount").textContent=n>=JOBS.length?"✓ All six jobs hooked up right. This station is done.":`Jobs done: ${n} of ${JOBS.length}.`;}
+  function setJob(i){J=i;conn={h:null,l:null};sel=null;document.getElementById("hkTask").innerHTML=`<b>Job ${i+1}:</b> ${JOBS[i].task}`;fillSel();clearMsg();draw();}
+  document.getElementById("hkClear").addEventListener("click",()=>{conn={h:null,l:null};sel=null;syncSel();clearMsg();draw();});
+  document.getElementById("hkCheck").addEventListener("click",()=>{const j=JOBS[J],m=document.getElementById("hkMsg"),w=document.getElementById("hkWhy");
+    if(!conn.h||!conn.l){m.className="fb no";m.textContent="Connect both tubes first.";return;}
+    if(conn.h===j.h&&conn.l===j.l){m.className="fb ok";m.textContent=`Right: it reads ${fmt(reading(),2)} psi.`;w.textContent=j.why;w.hidden=false;
+      if(!solved[J]){solved[J]=true;store.set("hkSolved",solved);fillJobs();count();if(Object.keys(solved).length>=JOBS.length)markDone("jobs");}
+      if(J<JOBS.length-1&&!solved[J+1]){m.textContent+=" Pick the next job when you're ready.";}return;}
+    m.className="fb no";
+    if(conn.h===j.l&&conn.l===j.h)m.textContent="Backwards: the reading goes the wrong way. Swap H and L.";
+    else if(conn.h===conn.l)m.textContent="Both tubes go to the same place, so it reads zero whatever happens.";
+    else m.textContent="Not this hookup. Look at what the job needs to read, and what each port should see.";});
+  fillJobs(); setJob(0); count();
+  if(Object.keys(solved).length>=JOBS.length) markDone("jobs");
+})();
+
+/* ===== 5 GASES ===== */
+makePractice("pracGas",{key:"gas",title:"You try it: the combined gas law",
+  intro:"Use psia and °R in the math, then answer in the units asked. Answers within 1 % count. Get 5 right to finish this station.",
+  ref:"P1 × V1 ÷ T1 = P2 × V2 ÷ T2\npsia = psig + 14.7      °R = °F + 460",
+  gens:[
+    {label:"°F → °R",make(){const t=pick([-20,0,32,70,100,212]);const a=t+460;return{q:`Convert <b>${t} °F</b> to degrees Rankine.`,ans:a,unit:"°R",dp:0,work:`°R = °F + 460 = ${t} + 460 = ${a} °R`};}},
+    {label:"Blocked-in line",make(){const p=pick([50,80,100,125]),t1=pick([60,70,80]),t2=pick([120,140,160]);const P1=p+14.7,T1=t1+460,T2=t2+460,P2=P1*T2/T1,a=P2-14.7;return{q:`An air line is blocked in at <b>${p} psig</b> and <b>${t1} °F</b>. The sun warms it to <b>${t2} °F</b>. What does it read now?`,ans:a,unit:"psig",dp:1,work:`Volume is fixed, so P1 ÷ T1 = P2 ÷ T2.\nP1 = ${p} + 14.7 = ${fmt(P1,1)} psia;  T1 = ${t1} + 460 = ${T1} °R;  T2 = ${t2} + 460 = ${T2} °R\nP2 = ${fmt(P1,1)} psia × ${T2} °R ÷ ${T1} °R = ${fmt(P2,1)} psia\n${fmt(P2,1)} − 14.7 = ${fmt(a,1)} psig`};}},
+    {label:"Compress it",make(){const v1=pick([10,12,20,30]),v2=pick([2,3,4,5]);const P2=14.7*v1/v2,a=P2-14.7;return{q:`A compressor squeezes <b>${v1} ft³</b> of air at 0 psig down to <b>${v2} ft³</b>. Its temperature is brought back to where it started. What does a gauge read?`,ans:a,unit:"psig",dp:1,work:`Temperature is the same, so P1 × V1 = P2 × V2.\nP1 = 0 + 14.7 = 14.7 psia\nP2 = 14.7 psia × ${v1} ft³ ÷ ${v2} ft³ = ${fmt(P2,1)} psia\n${fmt(P2,1)} − 14.7 = ${fmt(a,1)} psig`};}},
+    {label:"Cold cylinder",make(){const p=pick([1500,2000,2200]),t1=pick([80,90,100]),t2=pick([0,20,30]);const P1=p+14.7,T1=t1+460,T2=t2+460,P2=P1*T2/T1,a=P2-14.7;return{q:`A gas cylinder reads <b>${p} psig</b> at <b>${t1} °F</b>. Overnight it cools to <b>${t2} °F</b>. What does it read now?`,ans:a,unit:"psig",dp:0,work:`Volume is fixed, so P1 ÷ T1 = P2 ÷ T2.\nP1 = ${p} + 14.7 = ${fmt(P1,1)} psia;  T1 = ${T1} °R;  T2 = ${T2} °R\nP2 = ${fmt(P1,1)} psia × ${T2} °R ÷ ${T1} °R = ${fmt(P2,1)} psia\n${fmt(P2,1)} − 14.7 = ${fmt(a,0)} psig`};}},
+    {label:"All three change",make(){const p=pick([20,40,60]),v1=pick([4,6,8]),v2=pick([2,3]),t1=pick([60,70]),t2=pick([140,180]);const P1=p+14.7,T1=t1+460,T2=t2+460,P2=P1*v1*T2/(v2*T1),a=P2-14.7;return{q:`Air at <b>${p} psig</b>, <b>${v1} ft³</b>, and <b>${t1} °F</b> is squeezed to <b>${v2} ft³</b> and heats to <b>${t2} °F</b>. What does it read?`,ans:a,unit:"psig",dp:1,work:`P2 = P1 × (V1 ÷ V2) × (T2 ÷ T1)\nP1 = ${fmt(P1,1)} psia;  T1 = ${T1} °R;  T2 = ${T2} °R\nP2 = ${fmt(P1,1)} × (${v1} ÷ ${v2}) × (${T2} ÷ ${T1}) = ${fmt(P2,1)} psia\n${fmt(P2,1)} − 14.7 = ${fmt(a,1)} psig`};}}
+  ],onDone:()=>markDone("gases")});
+
+/* ===== 6 TRAPS: pyrometer check ===== */
+(function(){
+  const svg=document.getElementById("trSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  const CALLS=["Working","Failed open","Failed shut","Can't tell yet"];
+  const CASES=[
+    {name:"Drip leg on a steam main",task:"A drip leg trap on a 150 psig steam main. Steam is about 366 °F.",scene:"single",traps:[{b:350,a:220,hear:"It cycles: a burst, then quiet, then another burst.",ans:0,
+     why:"The inlet is near steam temperature, so water isn't backing up, and the outlet is clearly cooler. It cycles, which is what a working trap does."}]},
+    {name:"Heat exchanger trap",task:"The trap on a heat exchanger's condensate outlet, on 150 psig steam (about 366 °F).",scene:"single",traps:[{b:352,a:345,hear:"A steady roar that never stops.",ans:1,
+     why:"The outlet is almost as hot as the inlet, and it blows steadily: live steam is going straight through."}]},
+    {name:"Drip leg, second unit",task:"A drip leg trap on a 150 psig line (about 366 °F) that is supposed to be in service.",scene:"single",traps:[{b:170,a:95,hear:"Nothing. Silent.",ans:2,
+     why:"The inlet is far below the 366 °F steam temperature, so condensate is backed up behind a trap that won't open."}]},
+    {name:"Trap after a shut valve",task:"A trap downstream of a 150 psig steam valve that's shut and tagged for maintenance.",scene:"single",valve:true,traps:[{b:90,a:88,hear:"Nothing. Silent.",ans:3,
+     why:"With no steam to the trap, the readings tell you nothing about it. Check it again when the line is back in service."}]},
+    {name:"Heat trace on a cold morning",task:"The trap at the end of a 150 psig steam tracer on a cold morning. Ice is forming on the traced line.",scene:"single",ice:true,traps:[{b:150,a:80,hear:"Nothing. Silent.",ans:2,
+     why:"Condensate is backing up and cooling in the tracer, so it can't keep the line warm. Fix it before the water freezes and splits something."}]},
+    {name:"Trap manifold: four traps",task:"A condensate return manifold with four tracer traps, on 50 psig tracing steam. At 50 psig, steam is about 298 °F. Check all four.",scene:"mani",traps:[
+     {b:290,a:215,hear:"It cycles: a burst, then quiet.",ans:0,why:"T1: inlet near 298 °F, outlet clearly cooler, and it cycles. Working."},
+     {b:292,a:286,hear:"A steady roar.",ans:1,why:"T2: the outlet is nearly as hot as the inlet, and it roars. Failed open: live steam into the return."},
+     {b:288,a:212,hear:"It cycles: a burst, then quiet.",ans:0,why:"T3: same as T1. Working."},
+     {b:120,a:85,hear:"Nothing. Silent.",ans:2,why:"T4: the inlet is far below 298 °F, so condensate is backed up in that tracer. Failed shut."}]}
+  ];
+  const solved=store.get("trSolved",{});
+  let C=0, T=0, st=[];
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  const tx=(x,y,s,cls,anc)=>{const t=el("text",{x,y,"text-anchor":anc||"middle",class:cls||"ft"});t.textContent=s;return t;};
+  const spotBtn=(x,y,k,ti,label)=>{const on=st[ti].aim===k&&T===ti;const g=el("g",{class:"hk-end",tabindex:0,role:"button","aria-label":`Shoot the ${k==="b"?"before":"after"} spot${CASES[C].traps.length>1?" on trap "+(ti+1):""}`});
+      el("circle",{cx:x,cy:y,r:11,fill:on?"#FFB819":"#FFFFFF",stroke:"#041E41","stroke-width":2.5},g);
+      if(label){const t=tx(x,y-18,label,"ft b");g.appendChild(t);}
+      const go=()=>{T=ti;shoot(k);}; g.addEventListener("click",go); g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+      return {x,y};};
+  let spots={};
+  function gun(){const gx=380, gy=30, c=CASES[C], s=st[T];
+    el("path",{d:`M${gx-60} ${gy} h120 v40 h-40 l-10 40 h-24 l6 -40 h-52 z`,fill:"#FFB819",stroke:"#041E41","stroke-width":2.5});
+    el("rect",{x:gx-48,y:gy+8,width:96,height:24,rx:3,fill:"#041E41"});
+    const val=s.aim?(s.aim==="b"?c.traps[T].b:c.traps[T].a):null;
+    const d=tx(gx,gy+26,val===null?"– – – °F":`${val} °F`,"ft lcd");d.style.fill="#FFB819";
+    tx(gx+92,gy+20,"pyrometer","ft","start");
+    if(s.aim){const S=spots[T+s.aim];el("line",{x1:gx+60,y1:gy+20,x2:S.x,y2:S.y,stroke:"#C62F2A","stroke-width":2,"stroke-dasharray":"6 4"});}}
+  function drawSingle(){const c=CASES[C];
+    el("rect",{x:20,y:216,width:310,height:28,fill:"#C1C6C8",stroke:"#4A5868","stroke-width":2});
+    el("rect",{x:430,y:216,width:310,height:28,fill:"#C1C6C8",stroke:"#4A5868","stroke-width":2});
+    tx(80,270,"from steam","ft b");tx(680,270,"to condensate","ft b");tx(680,286,"return","ft");
+    el("polygon",{points:"725,222 740,230 725,238",fill:"#4A5868"});
+    const vf=c.valve?"#FFFFFF":"#1D7A46";
+    el("polygon",{points:"120,212 120,248 145,230",fill:vf,stroke:"#041E41","stroke-width":2.5});el("polygon",{points:"170,212 170,248 145,230",fill:vf,stroke:"#041E41","stroke-width":2.5});
+    el("line",{x1:145,y1:230,x2:145,y2:196,stroke:"#041E41","stroke-width":3});el("line",{x1:130,y1:196,x2:160,y2:196,stroke:"#041E41","stroke-width":3});
+    tx(145,186,c.valve?"SHUT, tagged":"open","ft b");
+    el("rect",{x:330,y:196,width:100,height:76,rx:14,fill:"#EEF0F2",stroke:"#041E41","stroke-width":2.5});tx(380,240,"TRAP","ft b");
+    if(c.ice){for(let i=0;i<4;i++){const x=196+i*20;el("path",{d:`M${x} 214 l6 -10 l6 10`,fill:"#DDEEFF",stroke:"#5B9BD5","stroke-width":1.5});}tx(225,198,"ice","ft b");}
+    el("rect",{x:300,y:290,width:160,height:26,rx:4,fill:"#FBEAE8",stroke:"#B3261E","stroke-width":1.5});tx(380,308,"Hot surface: don't touch","ft b");
+    spots={"0b":spotBtn(270,230,"b",0,"Before"),"0a":spotBtn(500,230,"a",0,"After")};}
+  function drawMani(){const c=CASES[C];const rows=[140,182,224,266];
+    el("rect",{x:640,y:120,width:22,height:170,fill:"#9DC3E6",stroke:"#041E41","stroke-width":2});
+    tx(651,312,"return manifold","ft b");
+    tx(60,128,"from tracers","ft b","start");
+    rows.forEach((y,i)=>{
+      el("rect",{x:40,y:y-8,width:330,height:16,fill:"#C1C6C8",stroke:"#4A5868","stroke-width":1.5});
+      el("rect",{x:430,y:y-8,width:210,height:16,fill:"#C1C6C8",stroke:"#4A5868","stroke-width":1.5});
+      const g=el("g",{class:"tr-pick",tabindex:0,role:"button","aria-label":`Pick trap T${i+1}${st[i].right?", done":""}`});
+      el("rect",{x:370,y:y-15,width:60,height:30,rx:7,fill:T===i?"#FFF6DD":"#EEF0F2",stroke:T===i?"#FFB819":"#041E41","stroke-width":T===i?3.5:2.5},g);
+      const lab=tx(400,y+5,`T${i+1}${st[i].right?" ✓":""}`,"ft b");g.appendChild(lab);
+      const go=()=>{T=i;draw();readout();clearMsg();};g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+      spots[i+"b"]=spotBtn(330,y,"b",i,i===0?"Before":"");spots[i+"a"]=spotBtn(470,y,"a",i,i===0?"After":"");});
+    el("rect",{x:40,y:290,width:200,height:26,rx:4,fill:"#FBEAE8",stroke:"#B3261E","stroke-width":1.5});tx(140,308,"Hot surface: don't touch","ft b");}
+  function draw(){svg.innerHTML="";spots={};(CASES[C].scene==="mani"?drawMani:drawSingle)();gun();}
+  function readout(){const c=CASES[C],s=st[T],t=c.traps[T];const p=[];
+    if(c.traps.length>1)p.push(`<b>T${T+1}</b>`);
+    p.push(`Before: <b>${s.b?t.b+" °F":"not read yet"}</b>`);p.push(`After: <b>${s.a?t.a+" °F":"not read yet"}</b>`);
+    if(s.heard)p.push(`Listening tester: <b>${esc(t.hear)}</b>`);
+    document.getElementById("trRead").innerHTML=p.join("   ·   ");}
+  function shoot(k){st[T][k]=true;st[T].aim=k;draw();readout();}
+  document.getElementById("trBefore").addEventListener("click",()=>shoot("b"));
+  document.getElementById("trAfter").addEventListener("click",()=>shoot("a"));
+  document.getElementById("trListen").addEventListener("click",()=>{st[T].heard=true;readout();});
+  const callRow=document.getElementById("trCall");
+  CALLS.forEach((t,i)=>{const bt=document.createElement("button");bt.type="button";bt.className="btn";bt.textContent=t;bt.addEventListener("click",()=>call(i));callRow.appendChild(bt);});
+  const JS=document.getElementById("trJob");
+  function fillJobs(){JS.innerHTML=CASES.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.name)}${solved[i]?"  ✓":""}</option>`).join("");JS.value=C;}
+  JS.addEventListener("change",()=>setCase(+JS.value));
+  function count(){const n=Object.keys(solved).length;document.getElementById("trCount").textContent=n>=CASES.length?"✓ All six jobs called right. This station is done.":`Jobs done: ${n} of ${CASES.length}.`;}
+  function clearMsg(){const m=document.getElementById("trMsg");m.className="fb";m.textContent="";document.getElementById("trWhy").hidden=true;}
+  function call(i){const c=CASES[C],t=c.traps[T],s=st[T],m=document.getElementById("trMsg"),w=document.getElementById("trWhy");
+    if(!s.b||!s.a){m.className="fb no";m.textContent="Shoot both spots with the pyrometer first.";w.hidden=true;return;}
+    if(i===t.ans){s.right=true;m.className="fb ok";m.textContent=`Right: ${CALLS[i].toLowerCase()}.`;w.textContent=t.why;w.hidden=false;
+      const all=st.every(x=>x.right);
+      if(all&&!solved[C]){solved[C]=true;store.set("trSolved",solved);fillJobs();count();if(Object.keys(solved).length>=CASES.length)markDone("traps");}
+      if(!all){const nx=st.findIndex(x=>!x.right);m.textContent+=` Next: T${nx+1}.`;}
+      draw();}
+    else{m.className="fb no";m.textContent=`Not this one. Compare the inlet with steam temperature, then compare the outlet with the inlet.`;w.hidden=true;}}
+  function setCase(i){C=i;T=0;st=CASES[i].traps.map(()=>({b:false,a:false,aim:null,heard:false,right:false}));
+    document.getElementById("trTask").innerHTML=`<b>Job ${i+1}:</b> ${esc(CASES[i].task)}`;clearMsg();draw();readout();}
+  document.getElementById("trReset").addEventListener("click",()=>setCase(C));
+  fillJobs(); setCase(0); count();
+  if(Object.keys(solved).length>=CASES.length) markDone("traps");
+})();
+
+/* ===== 7 MANIFOLD: simulator + seal practice ===== */
+let mfDone=store.get("mfJobs",{}), sealDone=false;
+function manifoldCheck(){ if(mfDone.out&&mfDone.in&&sealDone) markDone("manifold"); }
+(function(){
+  const svg=document.getElementById("mfSvg"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  const PH=100, PL=80;
+  const START={out:{H:true,L:true,E:false,B:false,pH:PH,pL:PL},in:{H:false,L:false,E:true,B:true,pH:0,pL:0}};
+  const SEQ={out:[["H",false],["E",true],["L",false],["B",true]],in:[["B",false],["L",true],["E",false],["H",true]]};
+  const NAME={H:"H block valve",L:"L block valve",E:"equalizing valve",B:"bleed valve"};
+  const STEPTXT={out:["Close the H block","Open the equalizer","Close the L block","Open the bleed (then tag the blocks)"],in:["Close the bleed","Open the L block","Close the equalizer","Open the H block"]};
+  let job="out", st={}, step=0;
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+  const txt=(x,y,s,cls,anchor)=>{const t=el("text",{x,y,"text-anchor":anchor||"middle",class:cls||"ft"});t.textContent=s;return t;};
+  const col=(p,live)=>live?"#D5393D":p>0.5?"#E8912D":"#C1C6C8";
+  function solve(s){
+    // nodes: H side, L side. returns {pH,pL,flow,vent}
+    let groups=s.E?[["h","l"]]:[["h"],["l"]];
+    const out={pH:s.pH,pL:s.pL,flow:false,vent:false,liveH:false,liveL:false};
+    groups.forEach(g=>{
+      const src=[]; if(g.includes("h")&&s.H)src.push(PH); if(g.includes("l")&&s.L)src.push(PL);
+      const atm=g.includes("h")&&s.B;
+      let p;
+      if(src.length&&atm){out.vent=true;p=src[0]/2;}
+      else if(src.length===2){out.flow=true;p=(PH+PL)/2;}
+      else if(src.length===1)p=src[0];
+      else if(atm)p=0;
+      else{const ps=g.map(n=>n==="h"?s.pH:s.pL);p=ps.reduce((a,b)=>a+b,0)/ps.length;}
+      g.forEach(n=>{if(n==="h"){out.pH=p;out.liveH=src.length>0;}else{out.pL=p;out.liveL=src.length>0;}});
+    });
+    return out;
+  }
+  function draw(){
+    svg.innerHTML="";
+    const r=solve(st); st.pH=r.pH; st.pL=r.pL;
+    const pipe=(pts,c)=>el("polyline",{points:pts,fill:"none",stroke:c,"stroke-width":10,"stroke-linejoin":"round"});
+    // process side, always live
+    pipe("150,20 150,76","#D5393D"); pipe("450,20 450,76","#D5393D");
+    txt(150,14,"From H tap (100 psi)","ft b"); txt(450,14,"From L tap (80 psi)","ft b");
+    // transmitter-side lines
+    const cH=col(st.pH,r.liveH), cL=col(st.pL,r.liveL);
+    pipe("150,104 150,232",cH); pipe("450,104 450,232",cL);
+    pipe("150,160 286,160",cH); pipe("314,160 450,160",cL);
+    pipe("110,276 40,276",cH);
+    // transmitter
+    el("rect",{x:110,y:230,width:380,height:92,rx:10,fill:"#EEF0F2",stroke:"#041E41","stroke-width":2.5});
+    el("rect",{x:116,y:236,width:176,height:80,rx:6,fill:cH,opacity:.35});
+    el("rect",{x:308,y:236,width:176,height:80,rx:6,fill:cL,opacity:.35});
+    el("rect",{x:292,y:236,width:16,height:80,fill:"#041E41"});
+    txt(150,262,"H","ft b"); txt(450,262,"L","ft b");
+    el("rect",{x:226,y:330,width:148,height:40,rx:6,fill:"#041E41"});
+    const dp=st.pH-st.pL; const t=txt(300,356,`DP: ${fmt(dp,1)} psid`,"ft lcd"); t.style.fill="#FFB819";
+    txt(200,300,`${fmt(st.pH,1)} psi`,"ft"); txt(400,300,`${fmt(st.pL,1)} psi`,"ft");
+    // vent
+    el("polygon",{points:"34,266 34,286 16,276",fill:"#4A5868"}); txt(40,306,"to a safe place","ft");
+    // valves
+    const valve=(k,x,y,vert)=>{
+      const g=el("g",{class:"valve",tabindex:0,role:"button","data-v":k,"aria-label":`${NAME[k]}, ${st[k]?"open":"shut"}. Press to ${st[k]?"shut":"open"}.`});
+      const f=st[k]?"#1D7A46":"#FFFFFF";
+      const pts=vert?[`${x-13},${y-15} ${x+13},${y-15} ${x},${y}`,`${x-13},${y+15} ${x+13},${y+15} ${x},${y}`]:[`${x-15},${y-13} ${x-15},${y+13} ${x},${y}`,`${x+15},${y-13} ${x+15},${y+13} ${x},${y}`];
+      el("circle",{cx:x,cy:y,r:24,fill:"transparent"},g);
+      pts.forEach(p=>el("polygon",{points:p,fill:f,stroke:"#041E41","stroke-width":2.5},g));
+      const lab=txt(vert?x+22:x,vert?y+5:y-22,`${({H:"H block",L:"L block",E:"Equalizer",B:"Bleed"})[k]}: ${st[k]?"OPEN":"SHUT"}`,"ft b",vert?"start":"middle"); g.appendChild(lab);
+      g.addEventListener("click",()=>act(k));
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act(k);}});
+    };
+    valve("H",150,90,true); valve("L",450,90,true); valve("E",300,160,false); valve("B",68,276,false);
+    // move bleed label below
+    renderSteps();
+  }
+  function renderSteps(){
+    document.getElementById("mfGoal").textContent=job==="out"?"Goal: isolate and vent the transmitter so it can come out, without ever giving it a one-sided push.":"Goal: the transmitter is isolated, equalized, and vented. Put it back in service.";
+    document.getElementById("mfSteps").innerHTML=STEPTXT[job].map((s,i)=>`<li class="${i<step?"did":""}">${i<step?s+" ✓":(i===step?"Your next move?":"…")}</li>`).join("");
+    const d=document.getElementById("mfDone");
+    d.textContent=`Job 1: ${mfDone.out?"done ✓":"not yet"}   ·   Job 2: ${mfDone.in?"done ✓":"not yet"}`;
+  }
+  function hint(k,open){
+    const s=step;
+    if(job==="out"){
+      if(s===0&&k==="L"&&!open) return "Close the H block first. That way the pressure left inside ends up at the lower L-side pressure.";
+      if(s===1&&k==="L"&&!open) return "Not yet. Open the equalizer while L is still open, so both sides settle at the same pressure before you isolate.";
+      if(s===1&&k==="B"&&open) return "Equalize before you bleed. Venting H alone leaves the L side pushing on the sensor from one side.";
+      if(s===2&&k==="E"&&!open) return "Leave the equalizer open: it keeps both sides equal while you close the L block.";
+      if(k==="H"&&open) return "That just undoes a step you already made.";
+    } else {
+      if(s===0) return "Close the bleed first, so nothing vents once process pressure comes back.";
+      if(s===1&&k==="H"&&open) return "Open the L block first: the transmitter fills at the lower pressure, so it never sees more than its normal difference.";
+      if(s===1&&k==="E"&&!open) return "Not yet. Keep the equalizer open while the first block opens, so both sides fill together.";
+      if(s===2&&k==="B") return "The bleed stays shut from here on.";
+    }
+    return "That's not the safe next step. Look at the order in the Read tab if you're stuck.";
+  }
+  function act(k){
+    const msg=document.getElementById("mfMsg");
+    if(step>=4){msg.className="fb ok";msg.textContent="This job is done. Switch jobs, or reset to run it again.";return;}
+    const open=!st[k];
+    const trial=Object.assign({},st,{[k]:open});
+    const r=solve(trial);
+    if(r.flow){msg.className="fb no";msg.textContent=`Danger: the equalizer is open with both blocks open. Process would flow from H to L through the manifold, washing out filled lines. Undone.`;return;}
+    if(r.vent){msg.className="fb no";msg.textContent=`Danger: the bleed is open while the transmitter is connected to the process. That vents live process. Undone.`;return;}
+    const [ek,eo]=SEQ[job][step];
+    if(k!==ek||open!==eo){msg.className="fb no";msg.textContent=hint(k,open)+" Undone.";return;}
+    st[k]=open; step++;
+    if(step>=4){mfDone[job]=true;store.set("mfJobs",mfDone);msg.className="fb ok";msg.textContent=job==="out"?"Done: isolated, equalized, and vented. Tag the block valves.":"Done: back in service, reading its normal 20 psid.";manifoldCheck();}
+    else{msg.className="fb ok";msg.textContent=`Good. ${STEPTXT[job][step-1]}.`;}
+    draw();
+  }
+  function setJob(j){job=j;st=Object.assign({},START[j]);step=0;
+    document.querySelectorAll("[data-job]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.job===j));
+    const m=document.getElementById("mfMsg");m.className="fb";m.textContent="";draw();}
+  document.querySelectorAll("[data-job]").forEach(b=>b.addEventListener("click",()=>setJob(b.dataset.job)));
+  document.getElementById("mfReset").addEventListener("click",()=>setJob(job));
+  setJob("out");
+})();
+makePractice("pracSeal",{key:"seal",title:"You try it: seal and filled-line math",
+  intro:"Answers within 1 % count. Get 4 right to finish this part.",
+  ref:"offset (psi) = 0.433 psi/ft × SG × height (ft)\nbelow the seal or tap: reads high   |   above: reads low",
+  gens:[
+    {label:"How far off?",make(){const h=pick([6,8,10,12,15,20]),f=pick([["silicone oil",0.93],["silicone oil",0.96],["glycerin",1.26],["water",1.00]]),below=Math.random()<.5;const a=0.433*f[1]*h;return{q:`A remote seal's capillary is filled with ${f[0]} (SG ${f[1].toFixed(2)}). The transmitter is <b>${h} ft ${below?"below":"above"}</b> the seal. By how many psi is it off, before any calibration?`,ans:a,unit:"psi",dp:2,work:`offset = 0.433 psi/ft × ${f[1].toFixed(2)} × ${h} ft = ${fmt(a,2)} psi\nThe transmitter is ${below?"below":"above"} the seal, so it reads ${below?"HIGH":"LOW"} by ${fmt(a,2)} psi.`};}},
+    {label:"Set the LRV",make(){const h=pick([5,8,10,12]),sg=pick([0.93,0.96]),span=pick([25,50,100]),below=Math.random()<.5;const off=0.433*sg*h,a=below?off:-off;return{q:`A 0–${span} psi process. The transmitter is <b>${h} ft ${below?"below":"above"}</b> its remote seal, with silicone fill (SG ${sg.toFixed(2)}). What should its LRV (0 % point) be? Use a minus sign if it's negative.`,ans:a,unit:"psi",dp:2,abs:0.02,work:`offset = 0.433 psi/ft × ${sg.toFixed(2)} × ${h} ft = ${fmt(off,2)} psi\n${below?"Below the seal, the fill adds pressure":"Above the seal, the fill pulls the reading down"}: LRV = ${fmt(a,2)} psi, URV = ${fmt(a+span,2)} psi`};}},
+    {label:"Filled line",make(){const h=pick([4,6,8,10]);const a=0.433*1.26*h;return{q:`A glycerin-filled impulse line (SG 1.26) runs <b>${h} ft</b> down from the tap to the transmitter. How much does the glycerin add to the reading?`,ans:a,unit:"psi",dp:2,work:`offset = 0.433 psi/ft × 1.26 × ${h} ft = ${fmt(a,2)} psi, reading high`};}}
+  ],onDone:()=>{sealDone=true;manifoldCheck();}});
+
+/* ===== 8 TERMS ===== */
+makeMatch("matchTerms",{key:"terms",
+  items:[["Force-balance transmitter","","Balances the process force with an opposing force; the force it takes is the signal"],["d/p Cell","","Foxboro's 1948 pneumatic DP transmitter, whose name became a common term"],["Strain gauge","","A conductor whose resistance changes when it is stretched or squeezed"],["Wheatstone bridge","","Two voltage dividers side by side; balanced, it puts out 0 V"],
+         ["Resonant sensor","","A sensor whose vibration frequency changes with pressure"],["Linearize","","Correct a curved sensor output into a straight-line reading"],["Static pressure","","The line pressure both ports of a DP transmitter share"],["Common-mode rejection","","An instrument's ability to ignore what both of its inputs share"],
+         ["Nominal pipe size","","A pipe's name size, not a measurement of its outside diameter"],["Tapered thread","","A thread that wedges tighter as it turns in, like NPT or BSPT"],["Ferrule","","The ring a tube-fitting nut drives into the tube to grip and seal it"],["Union","","A fitting that lets two pipes come apart without turning either one"],
+         ["Combined gas law","","P1 × V1 ÷ T1 = P2 × V2 ÷ T2, in absolute units"],["Degrees Rankine","°R","Absolute temperature in Fahrenheit-size degrees: °F + 460"],["Pressure dew point","","The temperature at which water condenses out of compressed air at line pressure"],["Vapor pressure","","The pressure of a liquid's vapor above it, set by temperature"],
+         ["Steam trap","","An automatic valve that lets condensate out and holds steam in"],["Failed open","","A trap fault that blows live steam through to the return"],["Pyrometer","","A thermometer that reads surface temperature, often without touching it"],["Thermodynamic trap","","A disc trap that snaps shut on flash steam and opens as it cools"],
+         ["Equalizing valve","","Joins H and L so both sides see the same pressure"],["Block valve","","Connects one side of the transmitter to the process, or shuts it off"],["Bleed valve","","Vents trapped pressure to a safe place"],["Zero energy state","","No trapped pressure or stored energy left before you open anything"]],
+  rounds:[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[16,17,18,19],[20,21,22,23]],onDone:()=>markDone("terms")});
+
+/* ===== 9 QUIZ ===== */
+const Q=[
+  {q:"What signal did the 1948 Foxboro d/p Cell send?",o:["4–20 mA","3–15 psi air","10–50 mA","HART"],a:1,w:"It was a pneumatic force-balance transmitter: the balancing air pressure, 3–15 psi, was the signal."},
+  {q:"A 120 Ω strain gauge in a 5 V bridge changes by 0.5 Ω. About what comes out?",o:["About 0.5 V","About 2.5 V","About 5 mV","About 50 mV"],a:2,w:"Vb = 5 V × 120.5 ÷ 240.5 = 2.5052 V; Va = 2.5000 V; the difference is about 5.2 mV. That's why the electronics amplify."},
+  {q:"Both ports of a DP transmitter see 900 psi. A good transmitter reads:",o:["900 psid","0 psid","1,800 psid","450 psid"],a:1,w:"It reads H minus L. The shared 900 psi cancels: common-mode rejection."},
+  {q:"To read vacuum as a positive signal, how is the transmitter connected?",o:["Tower on H, L vented","Tower on both ports","Tower on L, H vented","Tower on L, H sealed"],a:2,w:"H minus L is atmosphere minus the tower, which grows as the vacuum deepens."},
+  {q:"On a closed tank with gas on top, why does L connect to the top of the tank?",o:["So the gas pressure cancels out","So the reading doubles","To vent the gas safely","To keep liquid out of H"],a:0,w:"The gas pushes on both the liquid's surface and the bottom tap. Putting it on L too cancels it, leaving only the head."},
+  {q:"½ in NPT and ½ in BSPT both have 14 threads per inch. What's the danger?",o:["They seal better together","It starts, then leaks or galls","They won't start at all","Tape won't stick to them"],a:1,w:"The thread angles differ (60° vs 55°). It starts and feels close, so someone cranks on it."},
+  {q:"What makes the seal in a two-ferrule tube fitting?",o:["Thread tape on the nut","The ferrules, driven into the tube","An O-ring in the body","The pipe thread on the body"],a:1,w:"The nut drives the ferrules into the tube: the front ferrule seals, the back ferrule grips."},
+  {q:"An air line blocked in at 100 psig and 80 °F warms to 140 °F. About what does it read?",o:["About 87 psig","About 175 psig","About 100 psig","About 113 psig"],a:3,w:"114.7 psia × 600 °R ÷ 540 °R = 127.4 psia, which is 112.7 psig."},
+  {q:"Why does the gas law need °R instead of °F?",o:["°R is the metric scale","Its zero is a true zero, so the ratios work","°F only works for liquids","°R gives smaller numbers"],a:1,w:"The law works by ratios. 0 °F still has plenty of heat; 0 °R is absolute zero."},
+  {q:"Why is propane sold by weight, not by tank pressure?",o:["Tank pressure is set by temperature, not by how much is left","Pressure gauges on propane tanks are not allowed by code","Weight is easier for the supplier to bill than pressure","Tank pressure drops to zero once the tank is half empty"],a:0,w:"Vapor pressure depends on temperature: about 110 psig at 70 °F whether the tank is full or nearly empty."},
+  {q:"A trap on 150 psig steam reads 350 °F before and 345 °F after, and roars steadily. It has:",o:["Failed shut","Failed open","Is working normally","Is out of service"],a:1,w:"The outlet is nearly as hot as the inlet and it blows steadily: live steam is going through."},
+  {q:"Taking a DP transmitter out of service: what comes right after closing the H block?",o:["Close the L block","Open the bleed","Open the equalizer","Close the equalizer"],a:2,w:"H block, equalizer, L block, bleed. Equalizing with L still open lets both sides settle at the same pressure."},
+  {q:"What happens if the equalizer is opened with both blocks open?",o:["The transmitter vents to atmosphere safely","Nothing, because the blocks stop all flow","Process flows from H to L through the manifold","The reading doubles until the valve is shut"],a:2,w:"It's a path straight through the manifold: it washes out filled lines and seals, and hot steam can seize the valve."},
+  {q:"A remote seal is 10 ft above its transmitter, with fill SG 0.93. The transmitter reads:",o:["About 4.0 psi high","About 4.3 psi low","About 4.0 psi low","Correctly"],a:2,w:"0.433 × 0.93 × 10 ft ≈ 4.0 psi. With the transmitter above the seal, it reads low. (4.3 psi would be water, SG 1.00.)"}
+];
+const qAns=store.get("quiz",{});
+function renderQuiz(){const f=$("#quizForm");f.innerHTML="";
+  Q.forEach((it,i)=>{const d=document.createElement("div");d.className="box qitem";d.id="q"+i;
+    d.innerHTML=`<fieldset><legend>${i+1}. ${esc(it.q)}</legend>${it.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${qAns[i]===j?"checked":""}><span>${esc(o)}</span></label>`).join("")}</fieldset><p class="why">${esc(it.w)}</p>`;
+    d.querySelectorAll("input").forEach(r=>r.addEventListener("change",()=>{qAns[i]=+r.value;store.set("quiz",qAns);}));f.appendChild(d);});}
+renderQuiz();
+$("#quizForm").addEventListener("submit",e=>e.preventDefault());
+$("#quizCheck").addEventListener("click",()=>{let score=0,blank=0;
+  Q.forEach((it,i)=>{const d=$("#q"+i),sel=d.querySelector("input:checked");d.classList.add("checked");
+    d.querySelectorAll("label").forEach((l,j)=>{l.classList.remove("right","wrong");if(j===it.a)l.classList.add("right");});
+    if(!sel){blank++;return;} if(+sel.value===it.a)score++;else sel.closest("label").classList.add("wrong");});
+  $("#quizScore").textContent=`${score} / ${Q.length}${blank?` (${blank} blank)`:""}`; if(score>=Math.ceil(0.8*Q.length))markDone("quiz");});
+$("#quizReset").addEventListener("click",()=>{Object.keys(qAns).forEach(k=>delete qAns[k]);store.set("quiz",qAns);renderQuiz();$("#quizScore").textContent="";});
+const ta=$("#reflect");ta.value=store.get("reflect","");ta.addEventListener("input",()=>store.set("reflect",ta.value));
+$("#copyReflect").addEventListener("click",async()=>{const m=$("#copyMsg");try{await navigator.clipboard.writeText(ta.value);m.className="fb ok";m.textContent="Copied.";}catch(e){ta.select();m.className="fb no";m.textContent="Copy was blocked. Your text is selected: press Ctrl+C (or ⌘+C).";}});
+
+if(location.hash) openSection(location.hash.slice(1));
+
+})();
+</script>
+</body>
+</html>
